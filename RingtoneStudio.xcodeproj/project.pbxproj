@@ -1,0 +1,711 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		07E5485759F77BFC5C0EF8BE /* SelectionControlsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D6B742BBDFF5A364DA56C31 /* SelectionControlsView.swift */; };
+		0A1B200409D49E69DB9F92B0 /* ExportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C368E927740EAF26957BF27E /* ExportTests.swift */; };
+		0A784F567518F9DC26A59614 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 2942152B3411649AED6A2E13 /* Assets.xcassets */; };
+		0C8D4CE874BDB25CC1AD8F6A /* TimeCodeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24365FA52661232A88D89929 /* TimeCodeTests.swift */; };
+		0D7DAEDA2117E53CADD711F8 /* RingtoneSelection.swift in Sources */ = {isa = PBXBuildFile; fileRef = D184EC84FBBED9973C3A0786 /* RingtoneSelection.swift */; };
+		0F59893C879ED837E23F64DF /* PreferencesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B1F55768172511153FEC153 /* PreferencesTests.swift */; };
+		10D30F483CC0CA3212B3A92E /* AudioInfoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61E3E0B2C355171C814DB927 /* AudioInfoView.swift */; };
+		11CFE3A25169E14A773B5D29 /* AnalysisTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 301503004F7817FD6D74F51A /* AnalysisTests.swift */; };
+		1C100F978146DA86292BC0F3 /* EncodingSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3EC5EA23F6CB089CFE4994A2 /* EncodingSettings.swift */; };
+		24C8784DD0BB703B9D892411 /* WaveformEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02C2C5BB1F91EAD8A96A8123 /* WaveformEditorView.swift */; };
+		3460BBB13D3FE2F9EF37BDB0 /* WaveformService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A466D60D160511B0DCD248E /* WaveformService.swift */; };
+		3E0E38DC0DB6A64CA1EDBB43 /* RingtoneExportService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B82B671236D541AD6E61659 /* RingtoneExportService.swift */; };
+		403A4FF926B22BF2232F7892 /* AudioPlaybackService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99842F65667724966105BF05 /* AudioPlaybackService.swift */; };
+		46D28B8872A3A0C29ADF8552 /* PlaybackControlsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF99DFE13229386FA25E31BC /* PlaybackControlsView.swift */; };
+		49357D91A06F8D08639C4B93 /* PreferencesStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = D02694C38A55ABDB49EE96B8 /* PreferencesStore.swift */; };
+		53F67BCCC170CD5BD6DC1C90 /* AnalysisView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0040BE0BC37EE3233F6D55BD /* AnalysisView.swift */; };
+		543A3CAE0AEDE5542820183C /* TimeCode.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20251D0B91C8F40633FE0AD7 /* TimeCode.swift */; };
+		61578E589DD84B5115FF13B0 /* WaveformNSView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09571590369A6A2EC4B51B7B /* WaveformNSView.swift */; };
+		6585B8C3415F154128CCC028 /* AudioFormatting.swift in Sources */ = {isa = PBXBuildFile; fileRef = 838226FC72930438B6CA49AF /* AudioFormatting.swift */; };
+		6890EF4BE912286B9F4B4E06 /* ExportViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03BC65BF719BD3CF4D73023D /* ExportViewModel.swift */; };
+		6A51DB85436918164BD9263D /* AudioProcessingService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30E0AC5AFABB0402BCEA8823 /* AudioProcessingService.swift */; };
+		6F0EAD18DEF8F3F80070E058 /* DSP.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF612B8E885A03BBDD8A6CF4 /* DSP.swift */; };
+		7861B1BE93710E9EC11DEBFE /* FadeSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E974CFE9C2A98880A893BF3 /* FadeSettings.swift */; };
+		790A1724F688A6626CBFCE57 /* AppCommands.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAF3E039E1614635E97B7E1B /* AppCommands.swift */; };
+		7BE1DC6D0A54EB691C08C0BD /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F55A988949403F7185861CB2 /* ContentView.swift */; };
+		895940DBA906EE0919A66F80 /* EditorViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4824802E250A0BDA539070A0 /* EditorViewModel.swift */; };
+		9527C4A6AAF1049B310D5DBE /* EncodingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E03A267C4050B086ADC45CD /* EncodingTests.swift */; };
+		9C1A47ADFFD3A656F506E293 /* ImportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B349E28B97DDEE0D1133B1FC /* ImportTests.swift */; };
+		A203732AEC9C5D665C0BEEC6 /* PCMAudio.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FD7880FC8C887D14D8F38ED /* PCMAudio.swift */; };
+		AD4561522DCD482437A68F24 /* ProcessingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27DE41BE876928B2393EF15A /* ProcessingTests.swift */; };
+		AF83410CB461CB0EE7CF724A /* RingtoneStudioApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDD07333551794C24A49BB87 /* RingtoneStudioApp.swift */; };
+		B08CFDFD63B49F6D120C0A86 /* ProcessingPanelView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74EA846B9F7250E6942934CC /* ProcessingPanelView.swift */; };
+		BDA091B8CA21C38789C721BB /* AudioSourceInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFC7314D19F634DEA5DE1B6D /* AudioSourceInfo.swift */; };
+		BE330A01630CF852850A728B /* TimeCodeField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EA628D3872F4301493DCAB9 /* TimeCodeField.swift */; };
+		C5C90E10A07F94260F780150 /* AudioAnalysisService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98E0C855C2023BFA3128E546 /* AudioAnalysisService.swift */; };
+		CC18C710D93787672CF0CCB7 /* AudioImportService.swift in Sources */ = {isa = PBXBuildFile; fileRef = C438F6E064755486D2F2AAD2 /* AudioImportService.swift */; };
+		CF41EDE80137375870F384DC /* AudioMetadataService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E3035A71E33FE50DFCE705E /* AudioMetadataService.swift */; };
+		D9C952180C898AB3D2062DF0 /* SelectionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9EC4AE2A9A485680DFF5F0D3 /* SelectionTests.swift */; };
+		DA371F35F9DB98C109B51796 /* ExportSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6A2463723051D13ABB6D2FC /* ExportSheet.swift */; };
+		E698474B0BFE4EE7DE2472C6 /* Fixtures.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2B7C2AE39C5F27797F66E3D /* Fixtures.swift */; };
+		E6EFA8E6474B3CEE79F3738E /* AudioError.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F8CFC588921B11EC14B3570 /* AudioError.swift */; };
+		EFC8A589EF472B8B22BE20A4 /* KeyboardShortcutHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = A36178F4698BB487C4D38A0B /* KeyboardShortcutHandler.swift */; };
+		F41397E1664F82833B03244E /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFC5F9BCF9E771512CE6338D /* SettingsView.swift */; };
+		F705145BB1AD428232F569B3 /* ProcessingSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F9A9CD0467417495E91447B /* ProcessingSettings.swift */; };
+		F7F178CD12419DCFBDAD817D /* AudioEncodingService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0CF142C9313B1B6FF819ABE /* AudioEncodingService.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		78073B00F283632B8800A294 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = C54CCF1FCDE40642DB783B84 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 26D3B547E0EDF7BFCB232F99;
+			remoteInfo = RingtoneStudio;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		0040BE0BC37EE3233F6D55BD /* AnalysisView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalysisView.swift; sourceTree = "<group>"; };
+		02C2C5BB1F91EAD8A96A8123 /* WaveformEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaveformEditorView.swift; sourceTree = "<group>"; };
+		03BC65BF719BD3CF4D73023D /* ExportViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportViewModel.swift; sourceTree = "<group>"; };
+		09571590369A6A2EC4B51B7B /* WaveformNSView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaveformNSView.swift; sourceTree = "<group>"; };
+		1B1F55768172511153FEC153 /* PreferencesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreferencesTests.swift; sourceTree = "<group>"; };
+		1E3035A71E33FE50DFCE705E /* AudioMetadataService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioMetadataService.swift; sourceTree = "<group>"; };
+		20251D0B91C8F40633FE0AD7 /* TimeCode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimeCode.swift; sourceTree = "<group>"; };
+		24365FA52661232A88D89929 /* TimeCodeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimeCodeTests.swift; sourceTree = "<group>"; };
+		27DE41BE876928B2393EF15A /* ProcessingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessingTests.swift; sourceTree = "<group>"; };
+		2942152B3411649AED6A2E13 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		2A466D60D160511B0DCD248E /* WaveformService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaveformService.swift; sourceTree = "<group>"; };
+		301503004F7817FD6D74F51A /* AnalysisTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalysisTests.swift; sourceTree = "<group>"; };
+		30E0AC5AFABB0402BCEA8823 /* AudioProcessingService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioProcessingService.swift; sourceTree = "<group>"; };
+		3EC5EA23F6CB089CFE4994A2 /* EncodingSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EncodingSettings.swift; sourceTree = "<group>"; };
+		4824802E250A0BDA539070A0 /* EditorViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorViewModel.swift; sourceTree = "<group>"; };
+		4E974CFE9C2A98880A893BF3 /* FadeSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FadeSettings.swift; sourceTree = "<group>"; };
+		55055E8D80DC1A5CA9263A1C /* RingtoneStudioTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RingtoneStudioTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		5EA628D3872F4301493DCAB9 /* TimeCodeField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimeCodeField.swift; sourceTree = "<group>"; };
+		5F9A9CD0467417495E91447B /* ProcessingSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessingSettings.swift; sourceTree = "<group>"; };
+		61E3E0B2C355171C814DB927 /* AudioInfoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioInfoView.swift; sourceTree = "<group>"; };
+		74EA846B9F7250E6942934CC /* ProcessingPanelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessingPanelView.swift; sourceTree = "<group>"; };
+		7D6B742BBDFF5A364DA56C31 /* SelectionControlsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelectionControlsView.swift; sourceTree = "<group>"; };
+		7FD7880FC8C887D14D8F38ED /* PCMAudio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PCMAudio.swift; sourceTree = "<group>"; };
+		838226FC72930438B6CA49AF /* AudioFormatting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioFormatting.swift; sourceTree = "<group>"; };
+		8B82B671236D541AD6E61659 /* RingtoneExportService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RingtoneExportService.swift; sourceTree = "<group>"; };
+		98E0C855C2023BFA3128E546 /* AudioAnalysisService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioAnalysisService.swift; sourceTree = "<group>"; };
+		99842F65667724966105BF05 /* AudioPlaybackService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioPlaybackService.swift; sourceTree = "<group>"; };
+		9E03A267C4050B086ADC45CD /* EncodingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EncodingTests.swift; sourceTree = "<group>"; };
+		9EC4AE2A9A485680DFF5F0D3 /* SelectionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelectionTests.swift; sourceTree = "<group>"; };
+		9F8CFC588921B11EC14B3570 /* AudioError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioError.swift; sourceTree = "<group>"; };
+		A2B7C2AE39C5F27797F66E3D /* Fixtures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Fixtures.swift; sourceTree = "<group>"; };
+		A36178F4698BB487C4D38A0B /* KeyboardShortcutHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardShortcutHandler.swift; sourceTree = "<group>"; };
+		B0CF142C9313B1B6FF819ABE /* AudioEncodingService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioEncodingService.swift; sourceTree = "<group>"; };
+		B349E28B97DDEE0D1133B1FC /* ImportTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportTests.swift; sourceTree = "<group>"; };
+		B66F7FAA70845710F466D608 /* RingtoneStudio.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RingtoneStudio.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C368E927740EAF26957BF27E /* ExportTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportTests.swift; sourceTree = "<group>"; };
+		C438F6E064755486D2F2AAD2 /* AudioImportService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioImportService.swift; sourceTree = "<group>"; };
+		C6A2463723051D13ABB6D2FC /* ExportSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportSheet.swift; sourceTree = "<group>"; };
+		CAF3E039E1614635E97B7E1B /* AppCommands.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppCommands.swift; sourceTree = "<group>"; };
+		CF99DFE13229386FA25E31BC /* PlaybackControlsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackControlsView.swift; sourceTree = "<group>"; };
+		CFC5F9BCF9E771512CE6338D /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		CFC7314D19F634DEA5DE1B6D /* AudioSourceInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioSourceInfo.swift; sourceTree = "<group>"; };
+		D02694C38A55ABDB49EE96B8 /* PreferencesStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreferencesStore.swift; sourceTree = "<group>"; };
+		D184EC84FBBED9973C3A0786 /* RingtoneSelection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RingtoneSelection.swift; sourceTree = "<group>"; };
+		EDD07333551794C24A49BB87 /* RingtoneStudioApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RingtoneStudioApp.swift; sourceTree = "<group>"; };
+		EF612B8E885A03BBDD8A6CF4 /* DSP.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DSP.swift; sourceTree = "<group>"; };
+		F55A988949403F7185861CB2 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		02A1D38294E36F18F852F262 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				9F8CFC588921B11EC14B3570 /* AudioError.swift */,
+				CFC7314D19F634DEA5DE1B6D /* AudioSourceInfo.swift */,
+				3EC5EA23F6CB089CFE4994A2 /* EncodingSettings.swift */,
+				4E974CFE9C2A98880A893BF3 /* FadeSettings.swift */,
+				7FD7880FC8C887D14D8F38ED /* PCMAudio.swift */,
+				5F9A9CD0467417495E91447B /* ProcessingSettings.swift */,
+				D184EC84FBBED9973C3A0786 /* RingtoneSelection.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		1848743F7BE4D1DD9C6325DE /* Export */ = {
+			isa = PBXGroup;
+			children = (
+				C6A2463723051D13ABB6D2FC /* ExportSheet.swift */,
+			);
+			path = Export;
+			sourceTree = "<group>";
+		};
+		2C1C6D692D485A808FF430DA /* Settings */ = {
+			isa = PBXGroup;
+			children = (
+				CFC5F9BCF9E771512CE6338D /* SettingsView.swift */,
+			);
+			path = Settings;
+			sourceTree = "<group>";
+		};
+		305D8349CA321496C666D6A1 = {
+			isa = PBXGroup;
+			children = (
+				502729DA9C5617CC8BBB766B /* RingtoneStudio */,
+				823F241B30FBDFED09D3806A /* Tests */,
+				9DCA29CC63843913C221FCBE /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		462125B0E1E4B9045EC393FA /* Waveform */ = {
+			isa = PBXGroup;
+			children = (
+				02C2C5BB1F91EAD8A96A8123 /* WaveformEditorView.swift */,
+				09571590369A6A2EC4B51B7B /* WaveformNSView.swift */,
+			);
+			path = Waveform;
+			sourceTree = "<group>";
+		};
+		502729DA9C5617CC8BBB766B /* RingtoneStudio */ = {
+			isa = PBXGroup;
+			children = (
+				C6EB09B5C1F36BDE52A21CC9 /* App */,
+				02A1D38294E36F18F852F262 /* Models */,
+				CAC85555EEF70D1112528BE8 /* Resources */,
+				F44B7B51960705ABE338315E /* Services */,
+				6824E7B9A87BBA9BD7C3BACE /* Utilities */,
+				E595BE9969433AEF7632FCAA /* ViewModels */,
+				EDA628928A9D939EFD08C475 /* Views */,
+			);
+			path = RingtoneStudio;
+			sourceTree = "<group>";
+		};
+		6824E7B9A87BBA9BD7C3BACE /* Utilities */ = {
+			isa = PBXGroup;
+			children = (
+				838226FC72930438B6CA49AF /* AudioFormatting.swift */,
+				EF612B8E885A03BBDD8A6CF4 /* DSP.swift */,
+				20251D0B91C8F40633FE0AD7 /* TimeCode.swift */,
+			);
+			path = Utilities;
+			sourceTree = "<group>";
+		};
+		823F241B30FBDFED09D3806A /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				B10F83EA56AB4734C46E11C8 /* RingtoneStudioTests */,
+			);
+			path = Tests;
+			sourceTree = "<group>";
+		};
+		98330E640B92B4F48EABF1E1 /* Editor */ = {
+			isa = PBXGroup;
+			children = (
+				A36178F4698BB487C4D38A0B /* KeyboardShortcutHandler.swift */,
+				7D6B742BBDFF5A364DA56C31 /* SelectionControlsView.swift */,
+				5EA628D3872F4301493DCAB9 /* TimeCodeField.swift */,
+			);
+			path = Editor;
+			sourceTree = "<group>";
+		};
+		9DCA29CC63843913C221FCBE /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				B66F7FAA70845710F466D608 /* RingtoneStudio.app */,
+				55055E8D80DC1A5CA9263A1C /* RingtoneStudioTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		B10F83EA56AB4734C46E11C8 /* RingtoneStudioTests */ = {
+			isa = PBXGroup;
+			children = (
+				301503004F7817FD6D74F51A /* AnalysisTests.swift */,
+				9E03A267C4050B086ADC45CD /* EncodingTests.swift */,
+				C368E927740EAF26957BF27E /* ExportTests.swift */,
+				A2B7C2AE39C5F27797F66E3D /* Fixtures.swift */,
+				B349E28B97DDEE0D1133B1FC /* ImportTests.swift */,
+				1B1F55768172511153FEC153 /* PreferencesTests.swift */,
+				27DE41BE876928B2393EF15A /* ProcessingTests.swift */,
+				9EC4AE2A9A485680DFF5F0D3 /* SelectionTests.swift */,
+				24365FA52661232A88D89929 /* TimeCodeTests.swift */,
+			);
+			path = RingtoneStudioTests;
+			sourceTree = "<group>";
+		};
+		C09BE2F6365F5FAB89E58446 /* Inspector */ = {
+			isa = PBXGroup;
+			children = (
+				0040BE0BC37EE3233F6D55BD /* AnalysisView.swift */,
+				61E3E0B2C355171C814DB927 /* AudioInfoView.swift */,
+				74EA846B9F7250E6942934CC /* ProcessingPanelView.swift */,
+			);
+			path = Inspector;
+			sourceTree = "<group>";
+		};
+		C6EB09B5C1F36BDE52A21CC9 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				CAF3E039E1614635E97B7E1B /* AppCommands.swift */,
+				EDD07333551794C24A49BB87 /* RingtoneStudioApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		CAC85555EEF70D1112528BE8 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				2942152B3411649AED6A2E13 /* Assets.xcassets */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		E595BE9969433AEF7632FCAA /* ViewModels */ = {
+			isa = PBXGroup;
+			children = (
+				4824802E250A0BDA539070A0 /* EditorViewModel.swift */,
+				03BC65BF719BD3CF4D73023D /* ExportViewModel.swift */,
+				D02694C38A55ABDB49EE96B8 /* PreferencesStore.swift */,
+			);
+			path = ViewModels;
+			sourceTree = "<group>";
+		};
+		ED76E27E2816D3C177A10721 /* Playback */ = {
+			isa = PBXGroup;
+			children = (
+				CF99DFE13229386FA25E31BC /* PlaybackControlsView.swift */,
+			);
+			path = Playback;
+			sourceTree = "<group>";
+		};
+		EDA628928A9D939EFD08C475 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				F55A988949403F7185861CB2 /* ContentView.swift */,
+				98330E640B92B4F48EABF1E1 /* Editor */,
+				1848743F7BE4D1DD9C6325DE /* Export */,
+				C09BE2F6365F5FAB89E58446 /* Inspector */,
+				ED76E27E2816D3C177A10721 /* Playback */,
+				2C1C6D692D485A808FF430DA /* Settings */,
+				462125B0E1E4B9045EC393FA /* Waveform */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		F44B7B51960705ABE338315E /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				98E0C855C2023BFA3128E546 /* AudioAnalysisService.swift */,
+				B0CF142C9313B1B6FF819ABE /* AudioEncodingService.swift */,
+				C438F6E064755486D2F2AAD2 /* AudioImportService.swift */,
+				1E3035A71E33FE50DFCE705E /* AudioMetadataService.swift */,
+				99842F65667724966105BF05 /* AudioPlaybackService.swift */,
+				30E0AC5AFABB0402BCEA8823 /* AudioProcessingService.swift */,
+				8B82B671236D541AD6E61659 /* RingtoneExportService.swift */,
+				2A466D60D160511B0DCD248E /* WaveformService.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		26D3B547E0EDF7BFCB232F99 /* RingtoneStudio */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B3E1779320A40BA72C03C200 /* Build configuration list for PBXNativeTarget "RingtoneStudio" */;
+			buildPhases = (
+				B61919BE8A977F0804FEE786 /* Sources */,
+				E41D929BDA937FE04743F300 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = RingtoneStudio;
+			packageProductDependencies = (
+			);
+			productName = RingtoneStudio;
+			productReference = B66F7FAA70845710F466D608 /* RingtoneStudio.app */;
+			productType = "com.apple.product-type.application";
+		};
+		CD29715C3FB5E492840FAC47 /* RingtoneStudioTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 811FB70A3565580C3734F8E8 /* Build configuration list for PBXNativeTarget "RingtoneStudioTests" */;
+			buildPhases = (
+				6F2BE805A8FCF4A000D1F2A0 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				3B613B07269DBD47CB10E675 /* PBXTargetDependency */,
+			);
+			name = RingtoneStudioTests;
+			packageProductDependencies = (
+			);
+			productName = RingtoneStudioTests;
+			productReference = 55055E8D80DC1A5CA9263A1C /* RingtoneStudioTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		C54CCF1FCDE40642DB783B84 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					26D3B547E0EDF7BFCB232F99 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Manual;
+					};
+					CD29715C3FB5E492840FAC47 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Manual;
+					};
+				};
+			};
+			buildConfigurationList = F715B130830A1963E4DD3045 /* Build configuration list for PBXProject "RingtoneStudio" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 305D8349CA321496C666D6A1;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 9DCA29CC63843913C221FCBE /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				26D3B547E0EDF7BFCB232F99 /* RingtoneStudio */,
+				CD29715C3FB5E492840FAC47 /* RingtoneStudioTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		E41D929BDA937FE04743F300 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0A784F567518F9DC26A59614 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		6F2BE805A8FCF4A000D1F2A0 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				11CFE3A25169E14A773B5D29 /* AnalysisTests.swift in Sources */,
+				9527C4A6AAF1049B310D5DBE /* EncodingTests.swift in Sources */,
+				0A1B200409D49E69DB9F92B0 /* ExportTests.swift in Sources */,
+				E698474B0BFE4EE7DE2472C6 /* Fixtures.swift in Sources */,
+				9C1A47ADFFD3A656F506E293 /* ImportTests.swift in Sources */,
+				0F59893C879ED837E23F64DF /* PreferencesTests.swift in Sources */,
+				AD4561522DCD482437A68F24 /* ProcessingTests.swift in Sources */,
+				D9C952180C898AB3D2062DF0 /* SelectionTests.swift in Sources */,
+				0C8D4CE874BDB25CC1AD8F6A /* TimeCodeTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B61919BE8A977F0804FEE786 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				53F67BCCC170CD5BD6DC1C90 /* AnalysisView.swift in Sources */,
+				790A1724F688A6626CBFCE57 /* AppCommands.swift in Sources */,
+				C5C90E10A07F94260F780150 /* AudioAnalysisService.swift in Sources */,
+				F7F178CD12419DCFBDAD817D /* AudioEncodingService.swift in Sources */,
+				E6EFA8E6474B3CEE79F3738E /* AudioError.swift in Sources */,
+				6585B8C3415F154128CCC028 /* AudioFormatting.swift in Sources */,
+				CC18C710D93787672CF0CCB7 /* AudioImportService.swift in Sources */,
+				10D30F483CC0CA3212B3A92E /* AudioInfoView.swift in Sources */,
+				CF41EDE80137375870F384DC /* AudioMetadataService.swift in Sources */,
+				403A4FF926B22BF2232F7892 /* AudioPlaybackService.swift in Sources */,
+				6A51DB85436918164BD9263D /* AudioProcessingService.swift in Sources */,
+				BDA091B8CA21C38789C721BB /* AudioSourceInfo.swift in Sources */,
+				7BE1DC6D0A54EB691C08C0BD /* ContentView.swift in Sources */,
+				6F0EAD18DEF8F3F80070E058 /* DSP.swift in Sources */,
+				895940DBA906EE0919A66F80 /* EditorViewModel.swift in Sources */,
+				1C100F978146DA86292BC0F3 /* EncodingSettings.swift in Sources */,
+				DA371F35F9DB98C109B51796 /* ExportSheet.swift in Sources */,
+				6890EF4BE912286B9F4B4E06 /* ExportViewModel.swift in Sources */,
+				7861B1BE93710E9EC11DEBFE /* FadeSettings.swift in Sources */,
+				EFC8A589EF472B8B22BE20A4 /* KeyboardShortcutHandler.swift in Sources */,
+				A203732AEC9C5D665C0BEEC6 /* PCMAudio.swift in Sources */,
+				46D28B8872A3A0C29ADF8552 /* PlaybackControlsView.swift in Sources */,
+				49357D91A06F8D08639C4B93 /* PreferencesStore.swift in Sources */,
+				B08CFDFD63B49F6D120C0A86 /* ProcessingPanelView.swift in Sources */,
+				F705145BB1AD428232F569B3 /* ProcessingSettings.swift in Sources */,
+				3E0E38DC0DB6A64CA1EDBB43 /* RingtoneExportService.swift in Sources */,
+				0D7DAEDA2117E53CADD711F8 /* RingtoneSelection.swift in Sources */,
+				AF83410CB461CB0EE7CF724A /* RingtoneStudioApp.swift in Sources */,
+				07E5485759F77BFC5C0EF8BE /* SelectionControlsView.swift in Sources */,
+				F41397E1664F82833B03244E /* SettingsView.swift in Sources */,
+				543A3CAE0AEDE5542820183C /* TimeCode.swift in Sources */,
+				BE330A01630CF852850A728B /* TimeCodeField.swift in Sources */,
+				24C8784DD0BB703B9D892411 /* WaveformEditorView.swift in Sources */,
+				61578E589DD84B5115FF13B0 /* WaveformNSView.swift in Sources */,
+				3460BBB13D3FE2F9EF37BDB0 /* WaveformService.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		3B613B07269DBD47CB10E675 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 26D3B547E0EDF7BFCB232F99 /* RingtoneStudio */;
+			targetProxy = 78073B00F283632B8800A294 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		2836C1C20828F21D13BFBDCB /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		4F064F34611A5F3464370F8F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = "$(ARCHS_STANDARD)";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Ringtone Studio";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Personal use";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.mehedee.RingtoneStudio;
+				PRODUCT_NAME = "Ringtone Studio";
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		76E24CEF2E54976FFF4F49C8 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = "$(ARCHS_STANDARD)";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Ringtone Studio";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Personal use";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.mehedee.RingtoneStudio;
+				PRODUCT_NAME = "Ringtone Studio";
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		CD243507D5D9900BB64D78AA /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.mehedee.RingtoneStudioTests;
+				SDKROOT = macosx;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Ringtone Studio.app/Contents/MacOS/Ringtone Studio";
+			};
+			name = Debug;
+		};
+		CFEB414767342DB99C1A0020 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = NO;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		F264F8F2B7EA52E6175210C2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.mehedee.RingtoneStudioTests;
+				SDKROOT = macosx;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Ringtone Studio.app/Contents/MacOS/Ringtone Studio";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		811FB70A3565580C3734F8E8 /* Build configuration list for PBXNativeTarget "RingtoneStudioTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CD243507D5D9900BB64D78AA /* Debug */,
+				F264F8F2B7EA52E6175210C2 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		B3E1779320A40BA72C03C200 /* Build configuration list for PBXNativeTarget "RingtoneStudio" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4F064F34611A5F3464370F8F /* Debug */,
+				76E24CEF2E54976FFF4F49C8 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		F715B130830A1963E4DD3045 /* Build configuration list for PBXProject "RingtoneStudio" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2836C1C20828F21D13BFBDCB /* Debug */,
+				CFEB414767342DB99C1A0020 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = C54CCF1FCDE40642DB783B84 /* Project object */;
+}
