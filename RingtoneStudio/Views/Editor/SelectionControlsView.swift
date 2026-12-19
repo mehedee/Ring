@@ -27,20 +27,12 @@ struct SelectionControlsView: View {
                 }
                 .labelsHidden()
                 .pickerStyle(.segmented)
-                .frame(width: 220)
+                .fixedSize()
                 .help("Increment used by the steppers, ↑/↓ in a field, and ⌥←/→ (start) or ⌥⇧←/→ (end)")
             }
 
             Spacer(minLength: 0)
-
-            VStack(alignment: .trailing, spacing: 3) {
-                Text("Limits")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                Text("1 – 30 s")
-                    .font(.callout.monospacedDigit())
-                    .foregroundStyle(.secondary)
-            }
         }
+        .help("Ringtone length: 1 – 30 s")
     }
 }

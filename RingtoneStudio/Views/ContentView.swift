@@ -63,10 +63,12 @@ struct ContentView: View {
     private var toolbar: some ToolbarContent {
         ToolbarItem(placement: .navigation) {
             Button { editor.presentOpenPanel() } label: { Label("Open Audio", systemImage: "folder") }
+                .labelStyle(.titleAndIcon)
                 .help("Open Audio (⌘O)")
         }
         ToolbarItem(placement: .primaryAction) {
             Button { editor.presentExport() } label: { Label("Export Ringtone", systemImage: "square.and.arrow.up") }
+                .labelStyle(.titleAndIcon)
                 .help("Export Ringtone (⌘E)")
                 .disabled(!editor.hasDocument)
         }

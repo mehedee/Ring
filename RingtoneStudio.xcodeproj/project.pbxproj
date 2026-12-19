@@ -15,6 +15,7 @@
 		0F59893C879ED837E23F64DF /* PreferencesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B1F55768172511153FEC153 /* PreferencesTests.swift */; };
 		10D30F483CC0CA3212B3A92E /* AudioInfoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61E3E0B2C355171C814DB927 /* AudioInfoView.swift */; };
 		11CFE3A25169E14A773B5D29 /* AnalysisTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 301503004F7817FD6D74F51A /* AnalysisTests.swift */; };
+		1A1F1A79322ACBC3FE84513D /* PlaybackTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98DDE33974BF76AB71E834D6 /* PlaybackTests.swift */; };
 		1C100F978146DA86292BC0F3 /* EncodingSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3EC5EA23F6CB089CFE4994A2 /* EncodingSettings.swift */; };
 		24C8784DD0BB703B9D892411 /* WaveformEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02C2C5BB1F91EAD8A96A8123 /* WaveformEditorView.swift */; };
 		3460BBB13D3FE2F9EF37BDB0 /* WaveformService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A466D60D160511B0DCD248E /* WaveformService.swift */; };
@@ -90,6 +91,7 @@
 		7FD7880FC8C887D14D8F38ED /* PCMAudio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PCMAudio.swift; sourceTree = "<group>"; };
 		838226FC72930438B6CA49AF /* AudioFormatting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioFormatting.swift; sourceTree = "<group>"; };
 		8B82B671236D541AD6E61659 /* RingtoneExportService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RingtoneExportService.swift; sourceTree = "<group>"; };
+		98DDE33974BF76AB71E834D6 /* PlaybackTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackTests.swift; sourceTree = "<group>"; };
 		98E0C855C2023BFA3128E546 /* AudioAnalysisService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioAnalysisService.swift; sourceTree = "<group>"; };
 		99842F65667724966105BF05 /* AudioPlaybackService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioPlaybackService.swift; sourceTree = "<group>"; };
 		9E03A267C4050B086ADC45CD /* EncodingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EncodingTests.swift; sourceTree = "<group>"; };
@@ -222,6 +224,7 @@
 				C368E927740EAF26957BF27E /* ExportTests.swift */,
 				A2B7C2AE39C5F27797F66E3D /* Fixtures.swift */,
 				B349E28B97DDEE0D1133B1FC /* ImportTests.swift */,
+				98DDE33974BF76AB71E834D6 /* PlaybackTests.swift */,
 				1B1F55768172511153FEC153 /* PreferencesTests.swift */,
 				27DE41BE876928B2393EF15A /* ProcessingTests.swift */,
 				9EC4AE2A9A485680DFF5F0D3 /* SelectionTests.swift */,
@@ -403,6 +406,7 @@
 				0A1B200409D49E69DB9F92B0 /* ExportTests.swift in Sources */,
 				E698474B0BFE4EE7DE2472C6 /* Fixtures.swift in Sources */,
 				9C1A47ADFFD3A656F506E293 /* ImportTests.swift in Sources */,
+				1A1F1A79322ACBC3FE84513D /* PlaybackTests.swift in Sources */,
 				0F59893C879ED837E23F64DF /* PreferencesTests.swift in Sources */,
 				AD4561522DCD482437A68F24 /* ProcessingTests.swift in Sources */,
 				D9C952180C898AB3D2062DF0 /* SelectionTests.swift in Sources */,
