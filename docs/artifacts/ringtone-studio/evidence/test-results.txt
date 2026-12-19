@@ -1,0 +1,108 @@
+✔ Test ebuTech3341Case2() passed .
+✔ Test relativeGateIgnoresQuietParts() passed .
+✔ Test silenceHasNoLoudness() passed .
+✔ Test truePeakFindsInterSamplePeaks() passed .
+✔ Test truePeakEqualsSamplePeakForLowFrequencies() passed .
+✔ Test basicMetrics() passed .
+✔ Test invertedChannelsCorrelateNegatively() passed .
+✔ Test clippingIsCounted() passed .
+✔ Suite AnalysisTests passed .
+AAC stereo 44.1 kHz bitrates: [64000, 72000, 80000, 96000, 112000, 128000, 144000, 160000, 192000, 224000, 256000, 288000, 320000]
+AAC mono 44.1 kHz bitrates: [32000, 40000, 48000, 56000, 64000, 72000, 80000, 96000, 112000, 128000, 144000, 160000, 192000, 224000, 256000]
+✔ Test encoderCapabilities() passed .
+✔ Test automaticSampleRateNeverUpsamples() passed .
+✔ Test resolveRejectsUnsupportedAndUpsampling() passed .
+ENC 44100 Hz 2 ch target 256000 → average 183827 bps, quality readback 96
+ENC 48000 Hz 2 ch target 256000 → average 186270 bps, quality readback 96
+ENC 44100 Hz 1 ch target 128000 → average 93770 bps, quality readback 96
+ENC 48000 Hz 2 ch target 192000 → average 145452 bps, quality readback 96
+ENC 44100 Hz 2 ch target 320000 → average 229321 bps, quality readback 96
+✔ Test downsamplesWhenRequested() passed .
+✔ Test afconvertFallbackProducesEquivalentFile() passed .
+Bitstream comparison: 174/433 identical packets; native 162657 bytes, afconvert 162577 bytes
+Decoded native vs afconvert difference: -91.2 dB relative
+✔ Test nativeEncoderIsEquivalentToAfconvert() passed .
+✔ Suite EncodingTests passed .
+✔ Test fileNameRules() passed .
+✔ Test exportsValidM4RAndCleansUp() passed .
+✔ Test neverOverwritesExistingFiles() passed .
+✔ Test failureCleansUpTemporaryFile() passed .
+✔ Test cancellationCleansUpTemporaryFile() passed .
+✔ Test mono48kExportPreservesChannels() passed .
+REFERENCE export: 1008503 bytes, avg 262389 bps, priming 2112, remainder 12, path CoreAudio ExtAudioFile
+REFERENCE loudness original -15.42 LUFS vs export -15.43 LUFS; RMS -17.12 vs -17.12 dBFS
+REFERENCE file: /var/folders/tf/nzygd_td2mlcc03w783rm6fw0000gn/T/RingtoneStudioTests-86585/reference-export/PsychodelicVision VIP.m4r
+✔ Test referenceUseCase() passed .
+✔ Suite ExportTests passed .
+✔ Test wav16Stereo44k() passed .
+✔ Test aiff24Mono48k() passed .
+✔ Test alacReportsLosslessBitDepth() passed .
+✔ Test flacImportsWhenSupported() passed .
+✔ Test aacM4AAndADTSHaveNoBitDepth() passed .
+✔ Test unicodeAndSpacesInFileName() passed .
+✔ Test corruptedFileIsRejectedWithClearError() passed .
+✔ Test truncatedMP3IsHandled() passed .
+✔ Test missingEmptyAndTooShortFiles() passed .
+✔ Test importNeverModifiesTheSource() passed .
+✔ Test userMP3Metadata() passed .
+✔ Suite ImportTests passed .
+✔ Test envelopeMatchesSignal() passed .
+✔ Test diskCacheRoundTripsAndInvalidatesOnChange() passed .
+PERF waveform 348 s MP3: 3.017207458 seconds
+✔ Test longFileWaveformPerformance() passed .
+✔ Test rawSamplesReadExactRange() passed .
+✔ Suite WaveformTests passed .
+✔ Test wavTrimIsSampleAccurate() passed .
+MP3 seek vs linear decode max difference: 0.0
+✔ Test mp3TrimIsSampleAccurate() passed .
+✔ Suite TrimTests passed .
+✔ Test sourcePlaybackAdvancesPausesAndStops() passed .
+✔ Test loopingBufferWrapsAroundSelection() passed .
+✔ Test finishedCallbackFires() passed .
+✔ Test encodedPreviewIsRealAACAndCleanedUp() passed .
+✔ Suite PlaybackTests passed .
+✔ Test shortcutsDriveTheEditor() passed .
+✔ Test zoomCommandsClampAndFit() passed .
+✔ Suite KeyboardShortcutTests passed .
+✔ Test defaultsMatchSpecification() passed .
+✔ Test valuesPersistAcrossInstances() passed .
+✔ Test recentFilesAreCappedAndOnlyPathsAreStored() passed .
+✔ Test corruptStoredValuesFallBackToDefaults() passed .
+✔ Suite PreferencesTests passed .
+✔ Test typedTimesAndNudgesStaySynchronized() passed .
+✔ Suite EditorViewModelTests passed .
+✔ Test curveShapesDiffer() passed .
+✔ Test fadeLengthsNeverOverlap() passed .
+✔ Suite FadeCurveTests passed .
+✔ Test defaultsMatchSpecification() passed .
+✔ Test originalFidelityIsBitIdenticalOutsideFades() passed .
+✔ Test originalFidelityWithoutFadesIsUnchanged() passed .
+✔ Test fadeOutEndsInSilenceAndFadeInStartsFromSilence() passed .
+✔ Test gainScalesByDecibels() passed .
+✔ Test gainIsQuantizedToHalfDecibels() passed .
+✔ Test clippingIsReported() passed .
+✔ Test limiterHoldsCeilingWithoutClipping() passed .
+✔ Test normalizationReachesTargetWhenHeadroomAllows() passed .
+✔ Test normalizationRespectsTruePeakCeilingWithoutLimiter() passed .
+✔ Test highPassAttenuatesSubBassAndPeakingMatchesGain() passed .
+✔ Test iPhonePresetMatchesSpecificationTable() passed .
+✔ Test eqProcessingChangesSignalOnlyWhenEnabled() passed .
+✔ Test channelMapping() passed .
+✔ Suite ProcessingTests passed .
+✔ Test defaultSelectionIs29Seconds() passed .
+✔ Test defaultSelectionClampsToShortSource() passed .
+✔ Test sourcesShorterThanOneSecondCannotProduceRingtone() passed .
+✔ Test startCannotPassEndOrExceedMaximum() passed .
+✔ Test endCannotPrecedeStartOrExceedSource() passed .
+✔ Test millisecondPrecisionIsPreserved() passed .
+✔ Test lengthChangesMoveEndThenStart() passed .
+✔ Test moveKeepsLengthInsideBounds() passed .
+✔ Test spanNormalizesReversedAndTinyDrags() passed .
+✔ Test normalizedRepairsInvalidSelections() passed .
+✔ Suite SelectionTests passed .
+✔ Test formatsMilliseconds() passed .
+✔ Test parsesAcceptedForms() passed .
+✔ Test rejectsMalformedInput() passed .
+✔ Test frameConversionRoundTrips() passed .
+✔ Suite TimeCodeTests passed .
+✔ Test run with 82 tests in 14 suites passed .
