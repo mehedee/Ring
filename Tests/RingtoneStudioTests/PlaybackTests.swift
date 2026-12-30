@@ -75,6 +75,41 @@ struct PlaybackTests {
         vm.applicationWillTerminate()
     }
 
+    @Test func aMovedClipPlaysFromItsOwnStart() async throws {
+        let prefs = PreferencesStore(defaults: UserDefaults(suiteName: "RS-Moved-\(UUID().uuidString)") ?? .standard)
+        let player = RecordingPlayer()
+        let vm = EditorViewModel(preferences: prefs, waveforms: WaveformService(cacheDirectory: nil), playback: player)
+        let second: Int64 = 44_100
+        await vm.load(try Fixtures.writePCM(Fixtures.signal(seconds: 20, sampleRate: 44_100, channels: 1), name: "moved.wav"))
+        vm.selectSpan(2 * second, 8 * second)
+        vm.togglePlayPause()
+        try await waitUntil { vm.isPlaying }
+        player.frame = 5 * second
+        try await waitUntil { vm.playheadFrame == 5 * second }
+        // Paused at 5 s, which is also inside the new clip: Play must not resume the old audio.
+        vm.togglePlayPause()
+        vm.setSelectionStart(4 * second)
+        #expect(vm.playbackState == .stopped && vm.playheadFrame == 4 * second)
+        vm.togglePlayPause()
+        try await waitUntil { vm.isPlaying }
+        #expect(player.starts == [2 * second, 4 * second])
+        // While it plays, moving the clip keeps the place, and restarting goes to the new start.
+        player.frame = 6 * second
+        try await waitUntil { vm.playheadFrame == 6 * second }
+        vm.setSelectionStart(5 * second)
+        #expect(vm.isPlaying && vm.playheadFrame == 6 * second)
+        vm.restartSelection()
+        try await waitUntil { player.starts.last == 5 * second }
+        // Paused, then a new sound: Play uses the new sound from the same place.
+        player.frame = 7 * second
+        try await waitUntil { vm.playheadFrame == 7 * second }
+        vm.togglePlayPause()
+        vm.editProcessing { $0.gainDB = -6 }
+        vm.togglePlayPause()
+        try await waitUntil { player.starts.last == 7 * second }
+        vm.applicationWillTerminate()
+    }
+
     @Test func changingTheSoundWhilePlayingIsHeard() async throws {
         let prefs = PreferencesStore(defaults: UserDefaults(suiteName: "RS-Live-\(UUID().uuidString)") ?? .standard)
         let player = RecordingPlayer()
@@ -171,6 +206,10 @@ struct KeyboardShortcutTests {
         #expect(vm.playbackState == .playing)
         #expect(H.handle(key(" ", code: 49), editor: vm))
         #expect(vm.playbackState == .paused, "Space pauses")
+        vm.seek(to: vm.selection.start + 5 * 44_100)
+        #expect(H.handle(key("\r", code: 36), editor: vm))
+        for _ in 0..<40 where vm.playbackState != .playing { try await Task.sleep(for: .milliseconds(50)) }
+        #expect(vm.isPlaying && vm.livePlayhead < vm.selection.start + 2 * 44_100, "Return plays from the start of the clip")
         vm.stop()
         vm.applicationWillTerminate()
     }

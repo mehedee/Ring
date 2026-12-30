@@ -90,6 +90,11 @@ struct YouTubeImportService {
     /// Clear Ring-owned temporary downloads from terminated instances. Active
     /// imports and open documents are leased until the editor releases them.
     static func clearInactiveDownloads() throws {
+        for item in try inactiveDownloads() { try FileManager.default.removeItem(at: item) }
+    }
+
+    static func inactiveDownloads() throws -> [URL] {
+        var inactive: [URL] = []
         let manager = FileManager.default
         let directory = manager.temporaryDirectory
         for item in try manager.contentsOfDirectory(at: directory, includingPropertiesForKeys: [.contentModificationDateKey, .isDirectoryKey, .isSymbolicLinkKey], options: [.skipsHiddenFiles]) {
@@ -107,8 +112,9 @@ struct YouTubeImportService {
                       let modified = values.contentModificationDate,
                       Date().timeIntervalSince(modified) > 24 * 60 * 60 else { continue }
             }
-            try manager.removeItem(at: item)
+            inactive.append(item)
         }
+        return inactive
     }
 
     private func extractAudio(from file: URL) async throws -> URL {

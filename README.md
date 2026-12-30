@@ -20,7 +20,7 @@ Turn any song into an iPhone ringtone. Ring finds the best part, plays it the wa
 ## What you hear is what will ring
 
 - **Processed or Original.** Processed is the clip as your iPhone will play it, with its fades and sound settings. Original is the same clip, untouched. Switching keeps your place.
-- **Always the clip.** Play never wanders into the rest of the song.
+- **Always the clip.** Play never wanders into the rest of the song. Press Return to hear it from its start.
 - **Changes while it plays.** Adjust the sound and hear it at once.
 
 ## Songs from anywhere

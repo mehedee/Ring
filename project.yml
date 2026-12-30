@@ -27,8 +27,8 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.mehedee.RingtoneStudio
         PRODUCT_NAME: Ring
         PRODUCT_MODULE_NAME: Ringtone_Studio
-        MARKETING_VERSION: "2.0.0"
-        CURRENT_PROJECT_VERSION: "4"
+        MARKETING_VERSION: "2.0.1"
+        CURRENT_PROJECT_VERSION: "5"
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: Ring
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.music

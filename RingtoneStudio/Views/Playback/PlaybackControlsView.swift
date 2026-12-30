@@ -20,6 +20,12 @@ struct PlaybackControlsView: View {
             .help(editor.isPlaying ? "Pause (Space)" : "Play the clip (Space)")
             .accessibilityLabel(editor.isPlaying ? "Pause" : "Play the clip")
 
+            Button { editor.restartSelection() } label: { Label("Play from the Start", systemImage: "backward.end.fill").foregroundStyle(Color.primary) }
+                .labelStyle(.iconOnly)
+                .controlSize(.large)
+                .glassButton()
+                .help("Play from the start of the clip (Return)")
+
             clock
 
             Picker("What you hear", selection: $editor.previewMode) {

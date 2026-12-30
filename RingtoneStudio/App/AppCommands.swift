@@ -59,7 +59,7 @@ struct AppCommands: Commands {
                 Button(editor.isPlaying ? "Pause  (Space)" : "Play  (Space)") { editor.togglePlayPause() }
                 Button("Stop") { editor.stop() }
                     .keyboardShortcut(".", modifiers: .command)
-                Button("Play from the Start") { editor.restartSelection() }
+                Button("Play from the Start  (Return)") { editor.restartSelection() }
                 Toggle("Loop  (L)", isOn: Binding(get: { editor.loopSelection }, set: { _ in editor.toggleLoop() }))
                 Divider()
                 Picker("What You Hear", selection: Binding(get: { editor.previewMode }, set: { editor.previewMode = $0 })) {

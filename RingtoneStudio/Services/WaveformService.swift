@@ -72,6 +72,19 @@ protocol WaveformProviding: Sendable {
     func waveform(for url: URL, progress: @Sendable @escaping (Double) -> Void) async throws -> WaveformData
     func rawSamples(for url: URL, from start: Int64, count: Int) async throws -> RawSampleWindow
     func clearCache() async throws
+    func cacheSize() async -> Int64
+}
+
+extension FileManager {
+    /// Space the files inside these folders take on disk.
+    func allocatedSize(of folders: [URL]) -> Int64 {
+        folders.reduce(0) { total, folder in
+            let files = enumerator(at: folder, includingPropertiesForKeys: [.totalFileAllocatedSizeKey])
+            return (files?.allObjects as? [URL] ?? []).reduce(total) {
+                $0 + Int64((try? $1.resourceValues(forKeys: [.totalFileAllocatedSizeKey]))?.totalFileAllocatedSize ?? 0)
+            }
+        }
+    }
 }
 
 /// Generates waveform envelopes off the main actor by streaming the file in chunks
@@ -124,6 +137,8 @@ actor WaveformService: WaveformProviding {
             try FileManager.default.removeItem(at: cacheDirectory)
         }
     }
+
+    func cacheSize() -> Int64 { FileManager.default.allocatedSize(of: cacheDirectory.map { [$0] } ?? []) }
 
     // MARK: Generation
 

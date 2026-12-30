@@ -26,7 +26,7 @@ struct RingtoneStudioApp: App {
         .commands { AppCommands(editor: editor, preferences: preferences) }
 
         Settings {
-            SettingsView(preferences: preferences, clearCache: editor.clearCache)
+            SettingsView(preferences: preferences, clearCache: editor.clearCache, cacheSize: editor.cacheSize)
         }
     }
 }

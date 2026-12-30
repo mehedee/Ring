@@ -353,6 +353,11 @@ final class EditorViewModel {
     private func updateSelection(_ new: RingtoneSelection) {
         guard new != selection else { return }
         selection = new
+        // Audio that is playing keeps its place. Otherwise Play starts at the beginning of the new clip.
+        if !isPlaying {
+            stop()
+            playheadFrame = new.start
+        }
         invalidateRender()
     }
 
@@ -470,6 +475,7 @@ final class EditorViewModel {
             playbackState = .paused
             stopPlayheadUpdates()
         case .paused:
+            if let playing = playingSettings, playing != renderSettings { return playSelection(from: playheadFrame) }
             playback.resume()
             playbackState = .playing
             startPlayheadUpdates()
@@ -576,6 +582,12 @@ final class EditorViewModel {
     func clearCache() async throws {
         try await waveforms.clearCache()
         try YouTubeImportService.clearInactiveDownloads()
+    }
+
+    /// What `clearCache` would free, in bytes.
+    func cacheSize() async -> Int64 {
+        let downloads = (try? YouTubeImportService.inactiveDownloads()) ?? []
+        return await waveforms.cacheSize() + FileManager.default.allocatedSize(of: downloads)
     }
 
     /// Called when the export sheet closes after a successful export.

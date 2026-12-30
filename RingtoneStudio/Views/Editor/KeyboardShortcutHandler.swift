@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 
 /// Installs a window-local key monitor for single-key editor shortcuts
-/// (Space, ←/→, I, O, L, ⌥←/→). Keys pass through untouched while a text field is
+/// (Space, Return, ←/→, I, O, L, ⌥←/→). Keys pass through untouched while a text field is
 /// being edited, while a sheet is open, or when another window is key, so typing is never intercepted.
 struct KeyboardShortcutHandler: NSViewRepresentable {
     let editor: EditorViewModel
@@ -49,6 +49,9 @@ struct KeyboardShortcutHandler: NSViewRepresentable {
             switch event.keyCode {
             case 49: // Space
                 editor.togglePlayPause()
+                return true
+            case 36, 76: // Return, Enter
+                editor.restartSelection()
                 return true
             case 123: // ←
                 if option { shift ? editor.nudgeEnd(by: -1) : editor.nudgeStart(by: -1) }

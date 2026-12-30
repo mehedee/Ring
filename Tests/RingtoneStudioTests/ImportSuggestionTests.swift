@@ -53,10 +53,13 @@ struct ImportSuggestionTests {
                                            name: "cache.wav", in: directory)
         let folder = directory.appending(path: "Cache")
         let service = WaveformService(cacheDirectory: folder)
+        #expect(await service.cacheSize() == 0)
         _ = try await service.waveform(for: source) { _ in }
+        #expect(await service.cacheSize() > 0)
         #expect(FileManager.default.fileExists(atPath: folder.path))
         try await service.clearCache()
         #expect(!FileManager.default.fileExists(atPath: folder.path))
+        #expect(await service.cacheSize() == 0)
         #expect(FileManager.default.fileExists(atPath: source.path))
         _ = try await service.waveform(for: source) { _ in }
         #expect(FileManager.default.fileExists(atPath: folder.path))

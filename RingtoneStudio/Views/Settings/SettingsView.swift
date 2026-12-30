@@ -3,10 +3,11 @@ import SwiftUI
 struct SettingsView: View {
     @Bindable var preferences: PreferencesStore
     let clearCache: () async throws -> Void
+    let cacheSize: () async -> Int64
 
     var body: some View {
         TabView {
-            GeneralSettings(preferences: preferences, clearCache: clearCache)
+            GeneralSettings(preferences: preferences, clearCache: clearCache, cacheSize: cacheSize)
                 .tabItem { Label("General", systemImage: "gearshape") }
             ClipSettings(preferences: preferences)
                 .tabItem { Label("New Clips", systemImage: "waveform") }
@@ -23,9 +24,11 @@ struct SettingsView: View {
 private struct GeneralSettings: View {
     @Bindable var preferences: PreferencesStore
     let clearCache: () async throws -> Void
+    let cacheSize: () async -> Int64
     @State private var showsStorage = false
     @State private var isClearing = false
     @State private var cacheMessage: String?
+    @State private var cacheBytes: Int64?
     @State private var isChecking = false
 
     var body: some View {
@@ -57,7 +60,12 @@ private struct GeneralSettings: View {
             }
             Section("Storage and reset", isExpanded: $showsStorage) {
                 LabeledContent {
-                    Button("Clear") { clear() }.disabled(isClearing)
+                    HStack(spacing: 10) {
+                        if let cacheBytes {
+                            Text(cacheBytes == 0 ? "Empty" : cacheBytes.formatted(.byteCount(style: .file))).monospacedDigit()
+                        }
+                        Button("Clear") { clear() }.disabled(isClearing || cacheBytes == 0)
+                    }
                 } label: {
                     Text("Waveform and download cache")
                     if let cacheMessage { Text(cacheMessage) }
@@ -67,6 +75,10 @@ private struct GeneralSettings: View {
                 }
                 LabeledContent("All settings") { Button("Restore Defaults") { preferences.resetToDefaults() } }
             }
+        }
+        .task { cacheBytes = await cacheSize() }
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in
+            Task { cacheBytes = await cacheSize() }
         }
     }
 
@@ -92,10 +104,11 @@ private struct GeneralSettings: View {
         Task {
             do {
                 try await clearCache()
-                cacheMessage = "Cleared"
+                cacheMessage = nil
             } catch {
                 cacheMessage = "Some files couldn’t be removed. \(error.localizedDescription)"
             }
+            cacheBytes = await cacheSize()
             isClearing = false
         }
     }
