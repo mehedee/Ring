@@ -1,10 +1,10 @@
-<p align="center"><img src="docs/images/icon.png" width="128" alt="Ring icon: a sound wave inside a ring"></p>
+# Ring
 
-<h1 align="center">Ring</h1>
+![Ring icon: a sound wave inside a ring](docs/images/icon.png)
 
-<p align="center">Turn any song into an iPhone ringtone. Ring finds the best part, plays it the way your iPhone will, and exports it in a click.</p>
+Turn any song into an iPhone ringtone. Ring finds the best part, plays it the way your iPhone will, and exports it in a click.
 
-<p align="center"><a href="https://github.com/mehedee/Ring/releases/latest"><b>Download for Mac</b></a>, macOS 15 or later, Apple silicon and Intel</p>
+[**Download for Mac**](https://github.com/mehedee/Ring/releases/latest), macOS 15 or later, Apple silicon and Intel
 
 ![Ring with a song open, the best part selected and three suggestions below the waveform](docs/images/editor.png)
 
@@ -56,6 +56,6 @@
 
 No account, no tracking, no ads. Ring goes online only when you import a link or choose Check for Updates.
 
-## For developers
+## Development
 
 Swift 6, SwiftUI and AppKit, with no third-party libraries in the app. YouTube import uses two bundled programs, [yt-dlp](https://github.com/yt-dlp/yt-dlp) and [Deno](https://github.com/denoland/deno); see [their notices](THIRD_PARTY_NOTICES.md). How it is put together: [architecture](docs/ARCHITECTURE.md) and [audio](docs/AUDIO.md). Build and test commands are in [CLAUDE.md](CLAUDE.md).
