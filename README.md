@@ -40,7 +40,7 @@
 ![The Sound panel beside the waveform](docs/images/sound.png)
 
 - Exact start, end and length, down to the millisecond, with steps of 0.1, 0.5 or 1 second.
-- Presets, a Louder on iPhone switch, fades with four curves, a five-band equalizer, loudness normalization and a peak limiter.
+- Presets, a Louder on iPhone switch, fades with four curves, an eight-band equalizer, loudness normalization and a peak limiter.
 - Peak, true peak, loudness, crest factor and spectrum, before and after.
 - All of it stays out of sight until you ask.
 
