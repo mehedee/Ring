@@ -1,8 +1,9 @@
 import SwiftUI
-import UniformTypeIdentifiers
 
 struct ContentView: View {
     @Bindable var editor: EditorViewModel
+    @State private var link = LinkImport()
+    @State private var isOpening = false
     @State private var isDropTargeted = false
 
     var body: some View {
@@ -10,23 +11,22 @@ struct ContentView: View {
             if editor.hasDocument {
                 EditorView(editor: editor)
             } else {
-                EmptyStateView(editor: editor)
+                StartView(editor: editor, link: link)
             }
         }
-        .frame(minWidth: 820, minHeight: 520)
+        .frame(minWidth: 860, minHeight: 560)
+        .containerBackground(.thickMaterial, for: .window)
         .overlay {
             if isDropTargeted {
-                RoundedRectangle(cornerRadius: 12)
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
                     .strokeBorder(Color.accentColor, style: StrokeStyle(lineWidth: 3, dash: [8, 6]))
-                    .padding(6)
+                    .padding(8)
                     .allowsHitTesting(false)
             }
         }
         .overlay {
             if editor.isImporting && editor.source == nil {
-                ProgressView("Opening…")
-                    .padding(20)
-                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
+                ProgressView("Opening").padding(24).glassPanel(cornerRadius: 18)
             }
         }
         .dropDestination(for: URL.self) { urls, _ in
@@ -34,12 +34,13 @@ struct ContentView: View {
             editor.open(url)
             return true
         } isTargeted: { isDropTargeted = $0 }
-        .navigationTitle("Ringtone Studio")
+        .navigationTitle(title)
         .navigationSubtitle(subtitle)
         .toolbar { toolbar }
+        .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
         .inspector(isPresented: inspectorBinding) {
             InspectorView(editor: editor)
-                .inspectorColumnWidth(min: 300, ideal: 340, max: 460)
+                .inspectorColumnWidth(min: 300, ideal: 330, max: 440)
         }
         .sheet(isPresented: $editor.isExportPresented) {
             ExportSheet(model: ExportViewModel(editor: editor))
@@ -54,44 +55,56 @@ struct ContentView: View {
         Binding(get: { editor.hasDocument && editor.showInspector }, set: { editor.showInspector = $0 })
     }
 
+    private var title: String {
+        guard let info = editor.source else { return "Ring" }
+        return info.title ?? (info.fileName as NSString).deletingPathExtension
+    }
+
     private var subtitle: String {
-        guard let info = editor.source else { return "" }
-        return "\(info.fileName) — \(TimeCode.compact(seconds: info.duration)) · \(info.qualitySummary)"
+        editor.source.map { TimeCode.compact(seconds: $0.duration, fractionDigits: 0) + " song" } ?? ""
     }
 
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
-        ToolbarItem(placement: .navigation) {
-            Button { editor.presentOpenPanel() } label: { Label("Open Audio", systemImage: "folder") }
-                .labelStyle(.titleAndIcon)
-                .help("Open Audio (⌘O)")
+        if editor.hasDocument {
+            ToolbarItem(placement: .navigation) {
+                Button { isOpening = true } label: { Label("Open a Song or Link", systemImage: "plus") }
+                    .help("Open a song or link")
+                    .popover(isPresented: $isOpening, arrowEdge: .bottom) {
+                        OpenSongView(editor: editor, link: link) { isOpening = false }
+                    }
+            }
         }
         ToolbarItem(placement: .primaryAction) {
-            Button { editor.presentExport() } label: { Label("Export Ringtone", systemImage: "square.and.arrow.up") }
-                .labelStyle(.titleAndIcon)
-                .help("Export Ringtone (⌘E)")
-                .disabled(!editor.hasDocument)
+            SettingsLink { Label("Settings", systemImage: "gearshape") }.help("Settings (⌘,)")
         }
-        ToolbarItem(placement: .primaryAction) {
-            Button { editor.showInspector.toggle() } label: { Label("Inspector", systemImage: "sidebar.trailing") }
-                .help("Show or hide the inspector")
-                .disabled(!editor.hasDocument)
+        if editor.hasDocument {
+            ToolbarItem(placement: .primaryAction) {
+                Button { editor.showInspector.toggle() } label: { Label("Sound and Details", systemImage: "sidebar.trailing") }
+                    .help("Sound and details (⌥⌘I)")
+            }
+            ToolbarItem(placement: .primaryAction) {
+                Button { editor.presentExport() } label: { Label("Export", systemImage: "square.and.arrow.up").labelStyle(.titleAndIcon) }
+                    .glassButton(prominent: true)
+                    .help("Export the ringtone (⌘E)")
+            }
         }
     }
 }
 
 struct EditorView: View {
     @Bindable var editor: EditorViewModel
+    @State private var showsExactTimes = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            WaveformEditorView(editor: editor)
-                .frame(maxHeight: .infinity)
-            SelectionControlsView(editor: editor)
-            Divider()
-            PlaybackControlsView(editor: editor)
+        VStack(spacing: 12) {
+            WaveformEditorView(editor: editor).frame(maxHeight: .infinity)
+            SuggestionsView(editor: editor)
+            if showsExactTimes { SelectionControlsView(editor: editor) }
+            PlaybackControlsView(editor: editor, showsExactTimes: $showsExactTimes)
         }
-        .padding(16)
+        .padding([.horizontal, .bottom], 18)
+        .padding(.top, 6)
     }
 }
 
@@ -100,59 +113,54 @@ struct InspectorView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Picker("Inspector", selection: $editor.inspectorTab) {
+            Picker("Panel", selection: $editor.inspectorTab) {
                 ForEach(InspectorTab.allCases) { Text($0.label).tag($0) }
             }
             .pickerStyle(.segmented)
             .labelsHidden()
             .padding(10)
-            Divider()
             switch editor.inspectorTab {
-            case .info:
-                if let info = editor.source { AudioInfoView(info: info) }
-            case .processing:
-                ProcessingPanelView(editor: editor)
-            case .analysis:
-                AnalysisView(editor: editor)
+            case .sound: ProcessingPanelView(editor: editor)
+            case .details: DetailsView(editor: editor)
             }
         }
+        .scrollContentBackground(.hidden)
     }
 }
 
-struct EmptyStateView: View {
+struct StartView: View {
     var editor: EditorViewModel
+    var link: LinkImport
 
     var body: some View {
-        VStack(spacing: 18) {
-            Image(systemName: "waveform.badge.plus")
-                .font(.system(size: 54, weight: .light))
-                .foregroundStyle(Color.accentColor)
+        VStack(spacing: 22) {
+            Image(editor.preferences.appIcon.imageName)
+                .resizable()
+                .frame(width: 104, height: 104)
+                .accessibilityHidden(true)
             VStack(spacing: 6) {
-                Text("Drop an audio file here")
-                    .font(.title2.weight(.semibold))
-                Text("MP3, WAV, M4A, AAC, ALAC, FLAC or AIFF. The original file is never modified.")
-                    .foregroundStyle(.secondary)
+                Text("Turn any song into a ringtone").font(.largeTitle.weight(.semibold))
+                Text("Drop a song anywhere in this window, or paste a link.").font(.title3).foregroundStyle(.secondary)
             }
-            Button("Open Audio…") { editor.presentOpenPanel() }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
-                .keyboardShortcut("o", modifiers: .command)
+            OpenSongView(editor: editor, link: link).glassPanel(cornerRadius: 24)
             if !editor.preferences.recentFiles.isEmpty {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("Recent").font(.caption).foregroundStyle(.secondary)
-                    ForEach(editor.preferences.recentFiles.prefix(5), id: \.self) { url in
+                HStack(spacing: 8) {
+                    ForEach(editor.preferences.recentFiles.prefix(3), id: \.self) { url in
                         Button { editor.open(url) } label: {
-                            Label(url.lastPathComponent, systemImage: "music.note")
-                                .lineLimit(1).truncationMode(.middle)
+                            Label((url.lastPathComponent as NSString).deletingPathExtension, systemImage: "waveform")
+                                .lineLimit(1)
+                                .frame(maxWidth: 190)
                         }
-                        .buttonStyle(.link)
+                        .glassButton()
+                        .controlSize(.large)
+                        .help(url.lastPathComponent)
                     }
                 }
-                .frame(maxWidth: 380)
-                .padding(.top, 8)
+                .accessibilityElement(children: .contain)
+                .accessibilityLabel("Recent songs")
             }
         }
-        .padding(40)
+        .padding(36)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }

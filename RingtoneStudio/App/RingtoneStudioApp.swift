@@ -13,11 +13,12 @@ struct RingtoneStudioApp: App {
     }
 
     var body: some Scene {
-        Window("Ringtone Studio", id: "main") {
+        Window("Ring", id: "main") {
             ContentView(editor: editor)
                 .onAppear {
                     appDelegate.editor = editor
                     preferences.applyAppearance()
+                    preferences.applyAppIcon()
                     preferences.pruneMissingRecents()
                 }
         }
@@ -25,7 +26,7 @@ struct RingtoneStudioApp: App {
         .commands { AppCommands(editor: editor, preferences: preferences) }
 
         Settings {
-            SettingsView(preferences: preferences)
+            SettingsView(preferences: preferences, clearCache: editor.clearCache)
         }
     }
 }

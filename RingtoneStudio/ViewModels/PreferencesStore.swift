@@ -15,6 +15,19 @@ enum AppearancePreference: String, CaseIterable, Identifiable, Codable, Sendable
     }
 }
 
+enum WaveformColor: String, CaseIterable, Identifiable, Codable, Sendable {
+    case ice, champagne, orchid
+    var id: String { rawValue }
+    var label: String { rawValue.capitalized }
+}
+
+enum AppIconChoice: String, CaseIterable, Identifiable, Codable, Sendable {
+    case midnight, pearl
+    var id: String { rawValue }
+    var label: String { rawValue.capitalized }
+    var imageName: String { "Icon" + label }
+}
+
 /// Typed user preferences persisted in `UserDefaults`. Only small settings and recent
 /// file paths are stored, never audio data.
 @MainActor
@@ -33,6 +46,12 @@ final class PreferencesStore {
         static let processingPreset = "processingPreset"
         static let appearance = "appearance"
         static let recentFiles = "recentFiles"
+        static let waveformColor = "waveformColor"
+        static let appIcon = "appIcon"
+        static let suggestClips = "suggestClips"
+        static let startOnBestPick = "startOnBestPick"
+        static let showInspectorOnOpen = "showInspectorOnOpen"
+        static let cleanUpAfterExport = "cleanUpAfterExport"
     }
 
     static let maxRecentFiles = 10
@@ -48,6 +67,17 @@ final class PreferencesStore {
     var bitrate: Int { didSet { defaults.set(bitrate, forKey: Key.bitrate) } }
     var exportDirectory: URL { didSet { defaults.set(exportDirectory.path, forKey: Key.exportDirectory) } }
     var processingPreset: ProcessingPreset { didSet { defaults.set(processingPreset.rawValue, forKey: Key.processingPreset) } }
+    var waveformColor: WaveformColor { didSet { defaults.set(waveformColor.rawValue, forKey: Key.waveformColor) } }
+    var appIcon: AppIconChoice {
+        didSet {
+            defaults.set(appIcon.rawValue, forKey: Key.appIcon)
+            applyAppIcon()
+        }
+    }
+    var suggestClips: Bool { didSet { defaults.set(suggestClips, forKey: Key.suggestClips) } }
+    var startOnBestPick: Bool { didSet { defaults.set(startOnBestPick, forKey: Key.startOnBestPick) } }
+    var showInspectorOnOpen: Bool { didSet { defaults.set(showInspectorOnOpen, forKey: Key.showInspectorOnOpen) } }
+    var cleanUpAfterExport: Bool { didSet { defaults.set(cleanUpAfterExport, forKey: Key.cleanUpAfterExport) } }
     var appearance: AppearancePreference {
         didSet {
             defaults.set(appearance.rawValue, forKey: Key.appearance)
@@ -76,6 +106,12 @@ final class PreferencesStore {
             ?? Self.downloadsDirectory
         processingPreset = defaults.string(forKey: Key.processingPreset).flatMap(ProcessingPreset.init(rawValue:)) ?? .originalFidelity
         appearance = defaults.string(forKey: Key.appearance).flatMap(AppearancePreference.init(rawValue:)) ?? .system
+        waveformColor = defaults.string(forKey: Key.waveformColor).flatMap(WaveformColor.init(rawValue:)) ?? .ice
+        appIcon = defaults.string(forKey: Key.appIcon).flatMap(AppIconChoice.init(rawValue:)) ?? .midnight
+        suggestClips = defaults.object(forKey: Key.suggestClips) as? Bool ?? true
+        startOnBestPick = defaults.object(forKey: Key.startOnBestPick) as? Bool ?? true
+        showInspectorOnOpen = defaults.bool(forKey: Key.showInspectorOnOpen)
+        cleanUpAfterExport = defaults.bool(forKey: Key.cleanUpAfterExport)
         recentFiles = (defaults.stringArray(forKey: Key.recentFiles) ?? []).map { URL(fileURLWithPath: $0) }
     }
 
@@ -105,6 +141,11 @@ final class PreferencesStore {
         NSApp?.appearance = appearance.nsAppearance
     }
 
+    /// Sets the Dock icon while the app runs. Changing the file's own icon would break its signature.
+    func applyAppIcon() {
+        NSApp?.applicationIconImage = appIcon == .midnight ? nil : NSImage(named: appIcon.imageName)
+    }
+
     func resetToDefaults() {
         defaultDuration = 29
         fadeInEnabled = false
@@ -117,5 +158,11 @@ final class PreferencesStore {
         exportDirectory = Self.downloadsDirectory
         processingPreset = .originalFidelity
         appearance = .system
+        waveformColor = .ice
+        appIcon = .midnight
+        suggestClips = true
+        startOnBestPick = true
+        showInspectorOnOpen = false
+        cleanUpAfterExport = false
     }
 }

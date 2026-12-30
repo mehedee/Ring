@@ -1,11 +1,11 @@
 import SwiftUI
 
-struct AudioInfoView: View {
+struct AudioInfoSections: View {
     let info: AudioSourceInfo
+    @State private var isExpanded = false
 
     var body: some View {
-        Form {
-            Section("Source") {
+            Section("Source file", isExpanded: $isExpanded) {
                 row("Filename", info.fileName)
                 row("Format", info.containerFormat)
                 row("Codec", info.codec + (info.isLossless ? " (lossless)" : " (lossy)"))
@@ -16,22 +16,9 @@ struct AudioInfoView: View {
                 row("Frames", info.frameCount.formatted())
                 row("File size", AudioFormatting.bytes(info.fileSize))
                 row("Bit depth", info.bitDepthDescription)
+                if let title = info.title { row("Title", title) }
+                if let artist = info.artist { row("Artist", artist) }
             }
-            if info.title != nil || info.artist != nil {
-                Section("Tags") {
-                    if let title = info.title { row("Title", title) }
-                    if let artist = info.artist { row("Artist", artist) }
-                }
-            }
-            Section {
-                Text(info.isLossless
-                     ? "Lossless source: decoded samples are identical to the original."
-                     : "Lossy source: it is decoded to 32-bit float for editing; that is not the original bit depth.")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-            }
-        }
-        .formStyle(.grouped)
     }
 
     private func row(_ label: String, _ value: String) -> some View {

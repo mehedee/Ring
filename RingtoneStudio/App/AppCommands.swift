@@ -7,8 +7,12 @@ struct AppCommands: Commands {
     let preferences: PreferencesStore
 
     var body: some Commands {
+        CommandGroup(after: .appInfo) {
+            Button("Check for Updates…") { Task { await UpdateService.checkAndReport() } }
+        }
+
         CommandGroup(replacing: .newItem) {
-            Button("Open Audio…") { editor.presentOpenPanel() }
+            Button("Open Song…") { editor.presentOpenPanel() }
                 .keyboardShortcut("o", modifiers: .command)
             Menu("Open Recent") {
                 ForEach(preferences.recentFiles, id: \.self) { url in
@@ -23,7 +27,7 @@ struct AppCommands: Commands {
             Button("Export Ringtone…") { editor.presentExport() }
                 .keyboardShortcut("e", modifiers: .command)
                 .disabled(!editor.hasDocument)
-            Button("Close Audio") { editor.closeDocument() }
+            Button("Close Song") { editor.closeDocument() }
                 .disabled(!editor.hasDocument)
         }
 
@@ -37,8 +41,15 @@ struct AppCommands: Commands {
             Button("Zoom Out") { editor.zoomOut() }
                 .keyboardShortcut("-", modifiers: .command)
                 .disabled(!editor.hasDocument)
-            Button("Fit Waveform to Window") { editor.fitToWindow() }
+            Button("Show the Clip") { editor.frameSelection() }
+                .keyboardShortcut("1", modifiers: .command)
+                .disabled(!editor.hasDocument)
+            Button("Show the Whole Song") { editor.fitToWindow() }
                 .keyboardShortcut("0", modifiers: .command)
+                .disabled(!editor.hasDocument)
+            Divider()
+            Button(editor.showInspector ? "Hide Sound and Details" : "Show Sound and Details") { editor.showInspector.toggle() }
+                .keyboardShortcut("i", modifiers: [.command, .option])
                 .disabled(!editor.hasDocument)
             Divider()
         }
@@ -48,12 +59,10 @@ struct AppCommands: Commands {
                 Button(editor.isPlaying ? "Pause  (Space)" : "Play  (Space)") { editor.togglePlayPause() }
                 Button("Stop") { editor.stop() }
                     .keyboardShortcut(".", modifiers: .command)
-                Button("Play Selection") { editor.playSelection() }
-                Button("Play Entire Source") { editor.playEntireSource() }
-                Button("Restart Selection") { editor.restartSelection() }
-                Toggle("Loop Selection  (L)", isOn: Binding(get: { editor.loopSelection }, set: { _ in editor.toggleLoop() }))
+                Button("Play from the Start") { editor.restartSelection() }
+                Toggle("Loop  (L)", isOn: Binding(get: { editor.loopSelection }, set: { _ in editor.toggleLoop() }))
                 Divider()
-                Picker("Preview", selection: Binding(get: { editor.previewMode }, set: { editor.previewMode = $0 })) {
+                Picker("What You Hear", selection: Binding(get: { editor.previewMode }, set: { editor.previewMode = $0 })) {
                     ForEach(PreviewMode.allCases) { Text($0.label).tag($0) }
                 }
             }

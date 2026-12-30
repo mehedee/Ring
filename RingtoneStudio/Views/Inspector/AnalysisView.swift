@@ -1,22 +1,13 @@
 import Charts
 import SwiftUI
 
-/// Side-by-side metrics for the original selection and the processed ringtone.
-struct AnalysisView: View {
+/// Measurements of the clip before and after processing, then facts about the source file.
+struct DetailsView: View {
     @Bindable var editor: EditorViewModel
+    @State private var showsSpectrum = false
 
     var body: some View {
         Form {
-            Section {
-                HStack {
-                    Text("Measured on the selected region.")
-                        .font(.callout).foregroundStyle(.secondary)
-                    Spacer()
-                    if editor.isAnalyzing { ProgressView().controlSize(.small) }
-                    Button("Analyze") { editor.runAnalysis() }
-                        .disabled(editor.isAnalyzing || editor.isRendering)
-                }
-            }
             if let original = editor.originalMetrics {
                 let processed = editor.processedMetrics
                 Section("Levels") {
@@ -33,7 +24,7 @@ struct AnalysisView: View {
                                 processed?.stereoCorrelation.map { String(format: "%+.2f", $0) } ?? "—")
                     }
                 }
-                Section("Spectrum (1/6 octave, long-term average)") {
+                Section("Spectrum", isExpanded: $showsSpectrum) {
                     SpectrumChart(original: original.spectrum, processed: processed?.spectrum ?? [])
                         .frame(height: 170)
                 }
@@ -44,12 +35,10 @@ struct AnalysisView: View {
                     Text("Constrained VBR varies with content; container overhead is not included. The exact size is shown after export.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
-            } else if !editor.isAnalyzing {
-                Section {
-                    Text("Press Analyze to measure the selection.")
-                        .foregroundStyle(.secondary)
-                }
+            } else {
+                Section("Levels") { ProgressView("Measuring the clip").controlSize(.small) }
             }
+            if let info = editor.source { AudioInfoSections(info: info) }
         }
         .formStyle(.grouped)
         .onAppear { if editor.originalMetrics == nil { editor.runAnalysis() } }

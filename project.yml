@@ -25,13 +25,14 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.mehedee.RingtoneStudio
-        PRODUCT_NAME: Ringtone Studio
-        MARKETING_VERSION: "1.0.0"
-        CURRENT_PROJECT_VERSION: "1"
+        PRODUCT_NAME: Ring
+        PRODUCT_MODULE_NAME: Ringtone_Studio
+        MARKETING_VERSION: "2.0.0"
+        CURRENT_PROJECT_VERSION: "4"
         GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_CFBundleDisplayName: Ringtone Studio
+        INFOPLIST_KEY_CFBundleDisplayName: Ring
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.music
-        INFOPLIST_KEY_NSHumanReadableCopyright: "Personal use"
+        INFOPLIST_KEY_NSHumanReadableCopyright: "© 2026 Mehedee Hasan"
         ENABLE_HARDENED_RUNTIME: YES
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
@@ -47,7 +48,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.mehedee.RingtoneStudioTests
         GENERATE_INFOPLIST_FILE: YES
-        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Ringtone Studio.app/Contents/MacOS/Ringtone Studio"
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Ring.app/Contents/MacOS/Ring"
         BUNDLE_LOADER: "$(TEST_HOST)"
 schemes:
   RingtoneStudio:

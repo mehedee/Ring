@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ring · Import, suggestions and iPhone sharing</title>
+<style>body{max-width:780px;margin:48px auto;padding:0 20px;font:16px/1.55 -apple-system,sans-serif;color:#23212b;background:#faf9fb}section{border-top:1px solid #ddd5e3;padding:8px 0}a{color:#623a93}</style>
+<h1>Ring import, suggestions and iPhone sharing</h1>
+<p><strong>Status</strong> · Local build verified · Device and live import checks pending · <time>2026-12-31 03:27 +0600</time></p>
+<section><h2>Work in scope</h2><p>YouTube link → authorized audio import → existing editor.</p><p>Analyze audio → rank candidate IDs with Apple Foundation Models when available → audition → apply through existing trim rules.</p><p>Existing export → share the processed .m4r with iPhone.</p></section>
+<section><h2>Verification</h2><ul>
+<li>Built an arm64/x86_64 Release app and verified its signature. Both bundled helpers launched on Apple silicon.</li>
+<li>The full native suite passed 87 tests. All five focused tests passed again after the final model explanation validation change, including a live on-device Foundation Models request.</li>
+<li>Native UI checks confirmed URL rejection and applying a 30-second suggested clip through the existing editor.</li>
+<li>AudioToolbox rejected a locally generated WebM/Opus fixture. The importer reports this instead of choosing a lower-quality stream.</li>
+</ul></section>
+<section><h2>Pending</h2><p>Live import with an authorized YouTube video, Intel execution, and receipt on a physical iPhone. Wired sharing hands the exported file to Finder. Automatic USB installation is outside the supported transfer path.</p></section>
+<section><h2>Build and logs</h2><ul>
+<li><a href="../../../build/RingFeatureReleaseFinal/Build/Products/Release/Ringtone%20Studio.app">Local universal app</a></li>
+<li><a href="../../../build/ring-feature-test.log">Full suite log</a></li>
+<li><a href="../../../build/ring-feature-focused.log">Final focused test log</a></li>
+<li><a href="../../../build/ring-feature-release-final.log">Final Release build log</a></li>
+</ul></section>
+</html>

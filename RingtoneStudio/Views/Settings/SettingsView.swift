@@ -2,79 +2,171 @@ import SwiftUI
 
 struct SettingsView: View {
     @Bindable var preferences: PreferencesStore
+    let clearCache: () async throws -> Void
 
     var body: some View {
         TabView {
-            Form {
-                Section("Appearance") {
-                    Picker("Appearance", selection: $preferences.appearance) {
-                        ForEach(AppearancePreference.allCases) { Text($0.label).tag($0) }
-                    }
-                    .pickerStyle(.segmented)
-                }
-                Section("New selections") {
-                    LabeledContent("Default duration") {
-                        Stepper(String(format: "%.0f s", preferences.defaultDuration), value: $preferences.defaultDuration,
-                                in: SelectionRules.minimumDuration...SelectionRules.maximumDuration, step: 1)
-                    }
-                    Toggle("Fade in", isOn: $preferences.fadeInEnabled)
-                    if preferences.fadeInEnabled {
-                        LabeledContent("Fade-in length") {
-                            Stepper(String(format: "%.1f s", preferences.fadeInDuration), value: $preferences.fadeInDuration, in: 0.1...10, step: 0.1)
-                        }
-                    }
-                    Toggle("Fade out", isOn: $preferences.fadeOutEnabled)
-                    if preferences.fadeOutEnabled {
-                        LabeledContent("Fade-out length") {
-                            Stepper(String(format: "%.1f s", preferences.fadeOutDuration), value: $preferences.fadeOutDuration, in: 0.1...10, step: 0.1)
-                        }
-                    }
-                    Picker("Fade curve", selection: $preferences.fadeCurve) {
-                        ForEach(FadeCurve.allCases) { Text($0.displayName).tag($0) }
-                    }
-                    Picker("Processing preset", selection: $preferences.processingPreset) {
-                        ForEach(ProcessingPreset.allCases) { Text($0.displayName).tag($0) }
-                    }
-                }
-                Section {
-                    Button("Clear Recent Files") { preferences.clearRecents() }
-                        .disabled(preferences.recentFiles.isEmpty)
-                    Button("Restore Defaults") { preferences.resetToDefaults() }
-                }
-            }
-            .formStyle(.grouped)
-            .tabItem { Label("General", systemImage: "gearshape") }
-
-            Form {
-                Section("Encoding") {
-                    Picker("Profile", selection: $preferences.encodingProfile) {
-                        ForEach(EncodingProfile.allCases) { Text($0.displayName).tag($0) }
-                    }
-                    if preferences.encodingProfile == .custom {
-                        Picker("Bitrate", selection: $preferences.bitrate) {
-                            ForEach([128_000, 160_000, 192_000, 224_000, 256_000, 288_000, 320_000], id: \.self) {
-                                Text(AudioFormatting.bitrate($0)).tag($0)
-                            }
-                        }
-                    } else if let bitrate = preferences.encodingProfile.bitrate {
-                        LabeledContent("Bitrate", value: AudioFormatting.bitrate(bitrate))
-                    }
-                    LabeledContent("Codec", value: "AAC-LC, constrained VBR, max quality")
-                }
-                Section("Destination") {
-                    LabeledContent("Export folder") {
-                        HStack {
-                            Text(preferences.exportDirectory.path(percentEncoded: false))
-                                .lineLimit(1).truncationMode(.middle).foregroundStyle(.secondary)
-                            Button("Choose…") { chooseFolder() }
-                        }
-                    }
-                }
-            }
-            .formStyle(.grouped)
-            .tabItem { Label("Export", systemImage: "square.and.arrow.up") }
+            GeneralSettings(preferences: preferences, clearCache: clearCache)
+                .tabItem { Label("General", systemImage: "gearshape") }
+            ClipSettings(preferences: preferences)
+                .tabItem { Label("New Clips", systemImage: "waveform") }
+            ExportSettings(preferences: preferences)
+                .tabItem { Label("Export", systemImage: "square.and.arrow.up") }
         }
-        .frame(width: 520, height: 520)
+        .formStyle(.grouped)
+        .scrollContentBackground(.hidden)
+        .frame(width: 500, height: 470)
+        .containerBackground(.thickMaterial, for: .window)
+    }
+}
+
+private struct GeneralSettings: View {
+    @Bindable var preferences: PreferencesStore
+    let clearCache: () async throws -> Void
+    @State private var showsStorage = false
+    @State private var isClearing = false
+    @State private var cacheMessage: String?
+    @State private var isChecking = false
+
+    var body: some View {
+        Form {
+            Section {
+                Picker("Appearance", selection: $preferences.appearance) {
+                    ForEach(AppearancePreference.allCases) { Text($0.label).tag($0) }
+                }
+                Picker("Waveform color", selection: $preferences.waveformColor) {
+                    ForEach(WaveformColor.allCases) { Text($0.label).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                LabeledContent {
+                    HStack(spacing: 6) { ForEach(AppIconChoice.allCases) { iconButton($0) } }
+                } label: {
+                    Text("Icon")
+                    Text("In the Dock while Ring is open")
+                }
+                Toggle("Open the sound panel with each song", isOn: $preferences.showInspectorOnOpen)
+            }
+            Section {
+                LabeledContent("Version \(UpdateService.currentVersion)") {
+                    Button("Check for Updates") {
+                        isChecking = true
+                        Task { await UpdateService.checkAndReport(); isChecking = false }
+                    }
+                    .disabled(isChecking)
+                }
+            }
+            Section("Storage and reset", isExpanded: $showsStorage) {
+                LabeledContent {
+                    Button("Clear") { clear() }.disabled(isClearing)
+                } label: {
+                    Text("Waveform and download cache")
+                    if let cacheMessage { Text(cacheMessage) }
+                }
+                LabeledContent("Recent songs") {
+                    Button("Clear") { preferences.clearRecents() }.disabled(preferences.recentFiles.isEmpty)
+                }
+                LabeledContent("All settings") { Button("Restore Defaults") { preferences.resetToDefaults() } }
+            }
+        }
+    }
+
+    private func iconButton(_ choice: AppIconChoice) -> some View {
+        let selected = preferences.appIcon == choice
+        return Button { preferences.appIcon = choice } label: {
+            VStack(spacing: 2) {
+                Image(choice.imageName).resizable().frame(width: 44, height: 44)
+                Text(choice.label).font(.caption)
+            }
+            .padding(6)
+            .background(selected ? Color.accentColor.opacity(0.2) : .clear, in: RoundedRectangle(cornerRadius: 10))
+            .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Color.accentColor, lineWidth: selected ? 1.5 : 0))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(choice.label) icon")
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    private func clear() {
+        isClearing = true
+        Task {
+            do {
+                try await clearCache()
+                cacheMessage = "Cleared"
+            } catch {
+                cacheMessage = "Some files couldn’t be removed. \(error.localizedDescription)"
+            }
+            isClearing = false
+        }
+    }
+}
+
+private struct ClipSettings: View {
+    @Bindable var preferences: PreferencesStore
+
+    var body: some View {
+        Form {
+            Section {
+                Toggle("Suggest the best parts when a song opens", isOn: $preferences.suggestClips)
+                Toggle("Start on the best pick", isOn: $preferences.startOnBestPick).disabled(!preferences.suggestClips)
+            }
+            Section {
+                Stepper(value: $preferences.defaultDuration, in: SelectionRules.minimumDuration...SelectionRules.maximumDuration, step: 1) {
+                    LabeledContent("Length", value: "\(Int(preferences.defaultDuration)) s")
+                }
+                Picker("Sound", selection: $preferences.processingPreset) {
+                    ForEach(ProcessingPreset.allCases) { Text($0.displayName).tag($0) }
+                }
+                fade("Fade in", isOn: $preferences.fadeInEnabled, length: $preferences.fadeInDuration)
+                fade("Fade out", isOn: $preferences.fadeOutEnabled, length: $preferences.fadeOutDuration)
+                Picker("Fade curve", selection: $preferences.fadeCurve) {
+                    ForEach(FadeCurve.allCases) { Text($0.displayName).tag($0) }
+                }
+            } footer: {
+                Text("Used for the next song you open.").font(.caption).foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func fade(_ title: String, isOn: Binding<Bool>, length: Binding<Double>) -> some View {
+        Toggle(title, isOn: isOn)
+        if isOn.wrappedValue {
+            Stepper(value: length, in: 0.1...10, step: 0.1) {
+                LabeledContent("\(title) length", value: String(format: "%.1f s", length.wrappedValue))
+            }
+        }
+    }
+}
+
+private struct ExportSettings: View {
+    @Bindable var preferences: PreferencesStore
+
+    var body: some View {
+        Form {
+            Section {
+                LabeledContent("Save to") {
+                    Button(preferences.exportDirectory.lastPathComponent) { chooseFolder() }
+                        .help(preferences.exportDirectory.path(percentEncoded: false))
+                }
+                Picker("Quality", selection: $preferences.encodingProfile) {
+                    ForEach(EncodingProfile.allCases) { Text($0.displayName).tag($0) }
+                }
+                if preferences.encodingProfile == .custom {
+                    Picker("Bitrate", selection: $preferences.bitrate) {
+                        ForEach([128_000, 160_000, 192_000, 224_000, 256_000, 288_000, 320_000], id: \.self) {
+                            Text(AudioFormatting.bitrate($0)).tag($0)
+                        }
+                    }
+                }
+            }
+            Section {
+                Toggle(isOn: $preferences.cleanUpAfterExport) {
+                    Text("Clean up after each export")
+                    Text("Clears the cache and deletes the downloaded song when you close the export window. A downloaded song also closes. Your ringtones and your own files stay.")
+                }
+            }
+        }
     }
 
     private func chooseFolder() {

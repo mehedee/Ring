@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ring · Ringtone editor concept</title>
+<style>
+:root{color-scheme:dark;--bg:#151417;--surface:#1e1c20;--raised:#252227;--line:#39333a;--ink:#f6efe9;--muted:#bdb0b9;--hot:#ffab88;--hot-ink:#2b1712;--font:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% 0,#282029 0,transparent 54%),var(--bg);color:var(--ink);font:14px var(--font);min-height:100vh}
+button,input,select{font:inherit}button,select{cursor:pointer}button{color:inherit;background:var(--raised);border:1px solid var(--line);border-radius:9px;padding:9px 13px;font-weight:650}button:hover{border-color:var(--hot)}button:disabled{opacity:.6;cursor:default}:focus-visible{outline:2px solid var(--hot);outline-offset:3px}
+.primary{background:var(--hot);color:var(--hot-ink);border-color:var(--hot)}.bare{background:transparent}.muted,small{color:var(--muted)}.mono,output{font-variant-numeric:tabular-nums}.row{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}.wrap{flex-wrap:wrap}
+header{border-bottom:1px solid var(--line);background:#1c191ed9}.top{max-width:1232px;margin:auto;padding:14px 34px;min-height:68px}.brand{font-size:19px;font-weight:730;letter-spacing:-.03em}.logo{display:grid;place-items:center;width:30px;height:30px;background:var(--hot);color:var(--hot-ink);border-radius:9px}.logo svg{width:19px;height:19px}.tag{font-size:11px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;border-left:1px solid var(--line);padding-left:10px}
+main{max-width:1232px;margin:auto;padding:42px 34px 24px}.intro{margin-bottom:25px}.source-mark{width:57px;height:57px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(150deg,#573a42,#342731);color:var(--hot);font-size:26px;flex:none}.intro .row{gap:15px}.intro small{display:block;margin-bottom:2px}h1,h2,p{margin:0}h1{font-size:clamp(25px,4vw,40px);line-height:1.05;letter-spacing:-.06em;overflow-wrap:anywhere}h2{font-size:15px;letter-spacing:-.015em}.meta{margin-top:7px}.grid{display:grid;grid-template-columns:minmax(0,1fr) 278px;gap:16px;align-items:start}.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;min-width:0}.pad{padding:18px}.stack{display:grid;gap:14px}.section-head{margin-bottom:15px}.section-head small{display:block;margin-top:4px}.clip{color:var(--hot);font-weight:650;font-size:13px}
+.timeline{height:188px;position:relative;background:#18161a;border:1px solid var(--line);border-radius:11px;touch-action:none;overflow:hidden;isolation:isolate}.timeline canvas{width:100%;height:100%;display:block;position:absolute;inset:0;pointer-events:none}.region{position:absolute;top:0;bottom:0;background:#ffab881b;border-top:1px solid #ffab8899;border-bottom:1px solid #ffab8899;cursor:grab;z-index:1}.region:active{cursor:grabbing}.handle{position:absolute;top:0;bottom:0;width:12px;padding:0;border:0;background:var(--hot);color:var(--hot-ink);border-radius:0;display:grid;place-items:center;cursor:ew-resize;font-size:9px;z-index:3}.handle:first-child{left:0}.handle:last-child{right:0}.handle:focus-visible{outline-offset:-3px;outline-color:#fff}.playhead{position:absolute;top:0;bottom:0;width:2px;background:#fff3ee;pointer-events:none;z-index:2}.ticks{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin-top:8px;gap:3px}.transport{margin-top:15px}.time-fields{display:flex;gap:9px;flex-wrap:wrap}.time-fields label{display:grid;gap:4px;font-size:11px;color:var(--muted)}input[type=number],input[type=text],input[type=url],select{border-radius:8px;border:1px solid var(--line);background:#171519;color:var(--ink);padding:8px 9px;min-width:0}input[type=number]{width:77px}.unit-field{display:flex;align-items:center;gap:3px}.play{min-width:116px}.loop{display:flex;gap:6px;align-items:center;color:var(--muted);white-space:nowrap}.loop input,input[type=range]{accent-color:var(--hot)}
+.suggestion-head h2{display:flex;gap:7px;align-items:center}.spark{color:var(--hot)}.suggestions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:13px}.candidate{text-align:left;min-width:0;padding:10px}.candidate span{display:block;overflow-wrap:anywhere}.candidate small{display:block;margin-top:4px;font-weight:450}.candidate[aria-pressed=true]{border-color:var(--hot);background:#3a2a2c}.empty-note{margin-top:11px;color:var(--muted);font-size:13px}.option{display:grid;gap:6px}.option select{width:100%}.option span,.fade-line label{font-weight:600}.option small{line-height:1.35}.rule{border-top:1px solid var(--line);padding-top:14px}.fade-line{display:grid;gap:7px}.fade-line input{width:100%;margin:0}.fade-line output{color:var(--muted)}.facts{color:var(--muted);font-size:12px;margin-top:7px;line-height:1.5}.phone{color:var(--hot)}footer{padding:16px 2px 0;color:var(--muted);font-size:12px}.status{margin-top:8px;color:var(--hot);min-height:1.3em}.status:empty{display:none}.drop{outline:2px solid var(--hot);outline-offset:-3px}
+dialog{color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;width:min(435px,calc(100vw - 28px));box-shadow:0 24px 90px #080608aa}dialog::backdrop{background:#09070cd0}dialog h2{font-size:20px}dialog p{line-height:1.45}dialog label:not(.check){display:grid;gap:6px}dialog .actions{justify-content:flex-end}dialog .check{display:flex;align-items:flex-start;gap:7px}.check input{accent-color:var(--hot)}[hidden]{display:none!important}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr) 235px}.top,main{padding-left:20px;padding-right:20px}.transport{align-items:flex-start}}
+@media(max-width:680px){main{padding-top:25px}.grid{grid-template-columns:1fr}.timeline{height:150px}.intro{margin-bottom:18px}}
+@media(max-width:395px){.top,main{padding-left:12px;padding-right:12px}.pad{padding:13px}.tag{display:none}.top button{padding:8px}.time-fields{gap:5px}input[type=number]{width:64px}.suggestions{grid-template-columns:1fr}}
+header{position:sticky;top:0;z-index:4;background:linear-gradient(105deg,#3e303999,#211c28a6);backdrop-filter:blur(26px) saturate(150%);border-color:#ffffff20}
+.toolbar-group{padding:3px;gap:2px;background:#ffffff0d;border:1px solid #ffffff1c;border-radius:999px;box-shadow:inset 0 1px #ffffff12}
+.toolbar-group button,.toolbar-debug{border-radius:999px;background:transparent;border-color:transparent}.toolbar-group button:hover,.toolbar-debug:hover,.toolbar-debug[aria-expanded=true]{background:#ffffff15}.toolbar-debug[aria-expanded=true]{color:var(--hot)}
+.top .primary{border-radius:999px}.play{border-radius:999px;background:linear-gradient(#3a313d,#252129);box-shadow:inset 0 1px #ffffff14}
+.step-group{display:flex;align-items:stretch}.step-group button{border-radius:0;padding:5px 6px;font-weight:600}.step-group button:first-of-type{border-radius:8px 0 0 8px}.step-group button:last-of-type{border-radius:0 8px 8px 0}.step-group button+button{border-left:0}.step-group button[aria-pressed=true]{background:#3a2a2c;color:var(--hot)}
+.start-nudge{display:flex;align-items:end;gap:4px}.start-group{display:grid;gap:4px}.start-group .step-group{align-self:start}.nudge{align-self:end;padding:7px 8px}.fades summary{cursor:pointer;color:var(--muted)}.fades[open] summary{margin-bottom:12px}.fades .fade-line input{accent-color:#c3a4ae}.fades .fade-line label{font-weight:500}
+.region{background:linear-gradient(to right,transparent,var(--clip-tint,#ffab881b) var(--in,0%),var(--clip-tint,#ffab881b) var(--out,100%),transparent)}
+.suggest-actions{margin-top:12px}.debug{margin-top:16px}.diag-body{display:grid;grid-template-columns:1fr 1fr;gap:18px}.debug table{border-collapse:collapse;width:100%;font-size:12px}.debug th,.debug td{padding:7px 3px;border-bottom:1px solid var(--line);text-align:left}.debug th{color:var(--muted);font-weight:500}.debug td+td,.debug th+th{text-align:right;white-space:nowrap}.debug td:first-child{padding-right:7px}.debug .chart{display:block;width:100%;height:auto;background:#18161a;border-radius:8px;margin:8px 0;color:var(--hot)}
+@media(max-width:680px){.diag-body{grid-template-columns:1fr}.top .tools{gap:5px}}
+@media(prefers-reduced-transparency:reduce){header{backdrop-filter:none;background:var(--surface)}}
+</style>
+</head>
+<body>
+<header><div class="top row between wrap">
+  <div class="row"><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h2m3-4v8m4-12v16m4-13v10m4-5h1"/></svg></span><span class="brand">Ring</span><span class="tag">Design preview</span></div>
+  <div class="row wrap tools"><div class="row toolbar-group" role="group" aria-label="Import"><button id="open">Open file</button><button id="link">YouTube link</button></div><button id="debug-toggle" class="toolbar-debug" aria-controls="debug" aria-expanded="false">Debug</button><button id="export" class="primary">Export ringtone</button></div>
+</div></header>
+<main id="main">
+  <section class="intro">
+    <div class="row"><span class="source-mark" aria-hidden="true">♫</span><div><small id="source-kind">Demo timeline</small><h1 id="source-title">Afterglow</h1><p class="meta muted mono" id="source-meta">Sample waveform · 2:24</p></div></div>
+    <p id="status" class="status" role="status"></p>
+  </section>
+  <div class="grid">
+    <div class="stack">
+      <section class="card pad" aria-labelledby="trim-title">
+        <div class="row between section-head"><div><h2 id="trim-title">Trim</h2><small>Drag the selection or adjust its edges.</small></div><output id="clip-length" class="clip mono"></output></div>
+        <div class="timeline" id="timeline" aria-label="Audio waveform">
+          <canvas id="wave" aria-hidden="true"></canvas>
+          <div id="region" class="region">
+            <button type="button" class="handle" id="start-handle" aria-label="Trim start. Use left and right arrow keys.">⋮</button>
+            <button type="button" class="handle" id="end-handle" aria-label="Trim end. Use left and right arrow keys.">⋮</button>
+          </div>
+          <div id="playhead" class="playhead" hidden></div>
+        </div>
+        <div id="ticks" class="ticks mono"></div>
+        <div class="row between wrap transport">
+          <div class="row wrap"><button id="play" class="play">▶ Play clip</button><label class="loop"><input type="checkbox" id="loop"> Loop</label></div>
+          <div class="time-fields">
+            <div class="start-nudge"><label>Start <span class="unit-field"><input id="start" type="number" min="0" step="0.001"> s</span></label>
+            <button class="nudge" id="start-back" aria-label="Nudge start earlier">−</button><button class="nudge" id="start-forward" aria-label="Nudge start later">+</button></div>
+            <div class="start-group"><small>Start step</small><div class="step-group" role="group" aria-label="Start nudge step"><button id="step-10" aria-pressed="false">10 ms</button><button id="step-100" aria-pressed="true">100 ms</button></div></div>
+            <label>End <span class="unit-field"><input id="end" type="number" min="1" step="0.001"> s</span></label>
+            <label>Length <span class="unit-field"><input id="length" type="number" min="1" max="30" step="0.001"> s</span></label>
+          </div>
+        </div>
+      </section>
+      <section class="card pad" aria-labelledby="suggest-title">
+        <div class="row between wrap"><h2 id="suggest-title"><span class="spark" aria-hidden="true">✦</span> Suggested clips</h2><button class="bare" id="find">Find clips</button></div>
+        <p id="suggest-note" class="empty-note" role="status">Find strong sections to try on the timeline.</p>
+        <div id="suggestions" class="suggestions" hidden></div>
+        <div class="row wrap suggest-actions" id="suggest-actions" hidden><button id="audition" class="bare">▶ Audition</button><button id="use-clip">Use clip</button></div>
+      </section>
+    </div>
+    <aside class="stack">
+      <section class="card pad stack" aria-labelledby="sound-title">
+        <h2 id="sound-title">Sound</h2>
+        <label class="option"><span>Sound preset</span><select id="preset"><option value="original">Original</option><option value="speaker">Phone Speaker</option></select><small id="preset-note">Keep the source tone.</small></label>
+        <details class="rule fades">
+          <summary id="fade-summary">Fades</summary>
+          <div class="stack"><div class="fade-line"><div class="row between"><label for="fade-in">Fade in</label><output id="fade-in-val"></output></div><input id="fade-in" type="range" min="0" max="5" step=".1" value="0"></div>
+          <div class="fade-line"><div class="row between"><label for="fade-out">Fade out</label><output id="fade-out-val"></output></div><input id="fade-out" type="range" min="0" max="5" step=".1" value="2"></div>
+          </div>
+        </details>
+      </section>
+      <section class="card pad stack" aria-labelledby="output-title">
+        <h2 id="output-title">iPhone output</h2>
+        <label class="option"><span>Quality</span><select id="quality"><option value="192">Compact</option><option value="256" selected>High</option><option value="320">Maximum</option></select></label>
+        <div class="rule"><strong class="phone">iPhone ringtone</strong><p id="output-facts" class="facts mono"></p></div>
+      </section>
+    </aside>
+  </div>
+  <section id="debug" class="card pad debug" aria-labelledby="debug-title" hidden>
+    <div class="row between section-head"><div><h2 id="debug-title">Debug · Analysis</h2><small>Original and processed audio for the selected region.</small></div><button id="analyze">Analyze</button></div>
+    <p id="debug-status" class="empty-note" role="status">Run Analyze to see the existing diagnostics layout with sample readings.</p>
+    <div id="debug-result" class="diag-body" hidden>
+      <table class="mono" aria-label="Illustrative analysis readings">
+        <thead><tr><th scope="col">Levels</th><th scope="col">Original</th><th scope="col">Processed</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Peak</th><td>−1.4 dBFS</td><td>−2.3 dBFS</td></tr>
+          <tr><th scope="row">True peak</th><td>−1.1 dBTP</td><td>−2.0 dBTP</td></tr>
+          <tr><th scope="row">RMS</th><td>−14.2 dBFS</td><td>−15.0 dBFS</td></tr>
+          <tr><th scope="row">Integrated loudness</th><td>−13.8 LUFS</td><td>−14.6 LUFS</td></tr>
+          <tr><th scope="row">Crest factor</th><td>12.8 dB</td><td>12.7 dB</td></tr>
+          <tr><th scope="row">Clipped samples</th><td>0</td><td>0</td></tr>
+          <tr><th scope="row">Stereo correlation</th><td>+0.64</td><td>+0.64</td></tr>
+        </tbody>
+      </table>
+      <div><h2>Spectrum</h2><small>⅙ octave · Original (dashed) and processed (solid)</small>
+        <svg class="chart" viewBox="0 0 380 115" role="img" aria-label="Illustrative original and processed frequency curves">
+          <path d="M12 20H368M12 45H368M12 70H368M12 95H368" stroke="#493e48" fill="none"/>
+          <path d="M12 87L35 68 55 53 76 35 98 43 119 34 139 54 159 50 181 57 202 48 225 62 247 53 269 59 292 68 313 62 333 77 350 82 368 96" stroke="#c1b3bd" stroke-dasharray="4 3" fill="none"/>
+          <path d="M12 96L35 83 55 65 76 45 98 50 119 39 139 53 159 50 181 52 202 43 225 53 247 51 269 61 292 70 313 66 333 79 350 86 368 99" stroke="currentColor" fill="none" stroke-width="2"/>
+          <text x="12" y="110" fill="#bdb0b9" font-size="10">20 Hz</text><text x="167" y="110" fill="#bdb0b9" font-size="10">1 kHz</text><text x="329" y="110" fill="#bdb0b9" font-size="10">20 kHz</text>
+        </svg>
+        <p id="debug-size" class="facts mono"></p>
+      </div>
+    </div>
+  </section>
+  <footer>Concept preview · Local playback works with browser-supported files. YouTube import and ringtone export are simulated.</footer>
+</main>
+<input id="file" type="file" accept="audio/*,.flac,.m4a,.aiff,.caf,.mp4" hidden>
+<dialog id="link-dialog" aria-labelledby="link-title"><form id="link-form" class="stack">
+  <h2 id="link-title">Import from YouTube</h2>
+  <p class="muted">Simulate bringing in the best available audio track from a video you can download, such as your own upload.</p>
+  <label>YouTube URL <input id="url" type="url" placeholder="https://www.youtube.com/watch?v=…" required></label>
+  <p id="link-status" class="status" role="status"></p>
+  <div class="row actions wrap"><button type="button" data-close>Cancel</button><button class="primary" id="simulate" type="submit">Simulate import</button></div>
+</form></dialog>
+<dialog id="export-dialog" aria-labelledby="export-title"><form id="export-form" class="stack">
+  <h2 id="export-title">Export ringtone</h2>
+  <label>Ringtone name <input id="export-name" type="text" maxlength="120" required></label>
+  <p id="export-details" class="muted mono"></p>
+  <p id="export-status" class="status" role="status"></p>
+  <div class="row actions wrap"><button type="button" data-close>Close</button><button class="primary" type="submit">Simulate export</button></div>
+</form></dialog>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const clamp = (n, low, high) => Math.min(high, Math.max(low, n));
+const round = n => Math.round(n * 1000) / 1000;
+const format = n => {const s = Math.floor(n); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');};
+const seconds = n => n.toFixed(3).replace(/\.?0+$/, '');
+const bins = 640;
+const demoWave = Array.from({length: bins}, (_, i) => {
+  const x = i / bins;
+  const envelope = .13 + .62 * Math.exp(-((x-.31)**2)/.013) + .65 * Math.exp(-((x-.72)**2)/.013);
+  return Math.min(.95, envelope * (.48 + .45 * Math.abs(Math.sin(i*1.63)*Math.cos(i*.47)) + .22 * Math.abs(Math.sin(i*.12))));
+});
+let duration = 144, start = 32, end = 62, wave = demoWave, audio = null, sourceName = 'Afterglow';
+let context, active, run = 0, loading = 0, drag;
+let candidates = [], audition = null, startStep = .1, playingCandidate = false;
+const canvas = $('wave'), timeline = $('timeline');
+function drawWave() {
+  const w = timeline.clientWidth, h = timeline.clientHeight, dpr = window.devicePixelRatio || 1;
+  if (!w || !h) return;
+  if (canvas.width !== Math.round(w*dpr) || canvas.height !== Math.round(h*dpr)) {
+    canvas.width = Math.round(w*dpr);
+    canvas.height = Math.round(h*dpr);
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,w,h);
+  ctx.strokeStyle = '#3a303b';
+  ctx.beginPath();
+  for (let i=1;i<8;i++) { ctx.moveTo(w*i/8,0); ctx.lineTo(w*i/8,h); }
+  ctx.moveTo(0,h/2); ctx.lineTo(w,h/2); ctx.stroke();
+  const count = Math.floor(w/3);
+  for (let i=0;i<count;i++) {
+    const ratio = (i+.5)/count, x = w*ratio;
+    const bh = Math.max(2,h*.81*wave[Math.min(wave.length-1,Math.floor(ratio*wave.length))]);
+    ctx.fillStyle = ratio*duration >= start && ratio*duration <= end ? '#ffab88' : '#766578';
+    ctx.fillRect(x-0.8,(h-bh)/2,1.6,bh);
+  }
+}
+function update() {
+  const length = round(end-start);
+  $('region').style.left = (100*start/duration)+'%';
+  $('region').style.width = (100*length/duration)+'%';
+  $('start-handle').setAttribute('aria-label', 'Trim start, '+seconds(start)+' seconds. Use left and right arrow keys.');
+  $('end-handle').setAttribute('aria-label', 'Trim end, '+seconds(end)+' seconds. Use left and right arrow keys.');
+  for (const [id,value,max] of [['start', start, round(end-1)], ['end', end, Math.min(duration,round(start+30))], ['length',length,Math.min(30,duration)]]) {
+    const field = $(id);
+    field.value = seconds(value); field.max = max;
+  }
+  $('end').min = round(start+1);
+  $('start').min = Math.max(0,round(end-30));
+  $('clip-length').textContent = seconds(length)+' s / 30 s max';
+  const input = $('fade-in'), output = $('fade-out');
+  for (const [field, other] of [[input,output],[output,input]]) {
+    field.max = Math.min(5,Math.floor(length*10)/10);
+    if (+field.value + +other.value > length) field.value = Math.max(0,Math.floor((length - +other.value)*10+1e-6)/10);
+    $(field.id+'-val').textContent = +field.value ? (+field.value).toFixed(1)+' s' : 'Off';
+  }
+  $('fade-summary').textContent = 'Fades · In '+$('fade-in-val').textContent+' / Out '+$('fade-out-val').textContent;
+  $('region').style.setProperty('--in',(+input.value/length*100)+'%');
+  $('region').style.setProperty('--out',(100-+output.value/length*100)+'%');
+  if (!$('debug-result').hidden) $('debug-status').textContent = 'Illustrative readings · '+seconds(start)+'–'+seconds(end)+' s selected. Estimated size uses live duration and quality.';
+  $('debug-size').textContent = 'Estimated audio data · ≈ '+Math.round(length*+$('quality').value/8)+' kB';
+  $('preset-note').textContent = $('preset').value === 'original' ? 'Keep the source tone.' : 'Bring the midrange forward on small speakers.';
+  $('output-facts').textContent = '.m4r · AAC-LC · '+$('quality').value+' kbps';
+  Array.from($('suggestions').children).forEach((b,i) => b.setAttribute('aria-pressed',String(audition === candidates[i])));
+  drawWave();
+}
+function selection(mode, value) {
+  if (!Number.isFinite(value)) {update(); return;}
+  stop();
+  const length = round(end-start);
+  if (mode === 'start') start = clamp(round(value),Math.max(0,round(end-30)),round(end-1));
+  if (mode === 'end') end = clamp(round(value),round(start+1),Math.min(duration,round(start+30)));
+  if (mode === 'move') {start = clamp(round(value),0,round(duration-length)); end = round(start+length);}
+  if (mode === 'length') {
+    const wanted = clamp(round(value),1,Math.min(30,duration));
+    start = Math.min(start,round(duration-wanted)); end = round(start+wanted);
+  }
+  update();
+}
+function loadSource(name, kind, length, buffer, values, initial) {
+  stop();
+  sourceName = name;
+  duration = Math.floor(length*1000)/1000;
+  audio = buffer; wave = values;
+  start = Math.max(0,Math.min(initial,duration-30)); end = Math.min(duration,round(start+30));
+  $('source-title').textContent = name; $('source-kind').textContent = kind;
+  $('source-meta').textContent = (buffer ? 'Local audio' : 'Sample waveform')+' · '+format(duration);
+  $('ticks').replaceChildren(...Array.from({length:5},(_,i) => {
+    const tick = document.createElement('span'); tick.textContent = format(duration*i/4); return tick;
+  }));
+  candidates = []; audition = null; $('suggest-actions').hidden = true; $('debug-result').hidden = true; $('debug-status').textContent = 'Run Analyze to see the existing diagnostics layout with sample readings.'; $('suggestions').replaceChildren(); $('suggestions').hidden = true;
+  $('suggest-note').textContent = 'Find strong sections to try on the timeline.';
+  $('status').textContent = '';
+  update();
+}
+function stop() {
+  run++;
+  if (active) { active.stop(); active = null; }
+  $('playhead').hidden = true;
+  $('play').textContent = '▶ Play clip';
+  $('audition').textContent = '▶ Audition';
+  playingCandidate = false;
+}
+async function play(candidate = null) {
+  const sameClip = Boolean(candidate) === playingCandidate;
+  if (!$('playhead').hidden) {
+    stop();
+    if (sameClip) return;
+  }
+  const id = ++run;
+  const clipStart = candidate?.start ?? start, clipEnd = candidate?.end ?? end;
+  const length = clipEnd-clipStart;
+  const looping = $('loop').checked;
+  let frameStart = performance.now();
+  if (audio) {
+    try { await context.resume(); }
+    catch { $('status').textContent = 'Audio playback could not start.'; return; }
+    if (id !== run) return;
+    const player = context.createBufferSource(), gain = context.createGain();
+    player.buffer = audio;
+    const phone = context.createBiquadFilter(), presence = context.createBiquadFilter();
+    phone.type = 'highpass'; phone.frequency.value = 90;
+    presence.type = 'peaking'; presence.frequency.value = 2200; presence.gain.value = 2.5;
+    if ($('preset').value === 'speaker') {
+      player.connect(phone).connect(presence).connect(gain);
+    } else {
+      player.connect(gain);
+    }
+    gain.connect(context.destination);
+    const now = context.currentTime, fadeIn = +$('fade-in').value, fadeOut = +$('fade-out').value;
+    // Bake the envelope so each repeat starts and ends with the same fades.
+    if (looping) {
+      const size = Math.max(1,Math.round(length*audio.sampleRate));
+      const clip = context.createBuffer(audio.numberOfChannels,size,audio.sampleRate);
+      for (let k=0;k<audio.numberOfChannels;k++) {
+        const from = audio.getChannelData(k), to = clip.getChannelData(k);
+        const offset = Math.round(clipStart*audio.sampleRate);
+        for (let i=0;i<size;i++) {
+          const t = i/audio.sampleRate;
+          const envelope = Math.min(1,fadeIn ? t/fadeIn : 1,fadeOut ? (length-t)/fadeOut : 1);
+          to[i] = (from[offset+i] || 0)*Math.max(0,envelope);
+        }
+      }
+      player.buffer = clip; player.loop = true; player.start();
+    } else {
+      gain.gain.setValueAtTime(fadeIn ? 0 : 1,now);
+      if (fadeIn) gain.gain.linearRampToValueAtTime(1,now+fadeIn);
+      if (fadeOut) {
+        gain.gain.setValueAtTime(1,now+length-fadeOut);
+        gain.gain.linearRampToValueAtTime(0,now+length);
+      }
+      player.start(now,clipStart,length);
+    }
+    active = player; frameStart = performance.now();
+  } else {
+    $('status').textContent = 'Playing the silent demo timeline. Open a local file to hear your clip.';
+  }
+  playingCandidate = Boolean(candidate);
+  $(candidate ? 'audition' : 'play').textContent = '■ Stop '+(candidate ? 'audition' : 'clip');
+  $('playhead').hidden = false;
+  function advance(now) {
+    if (run !== id) return;
+    const elapsed = (now-frameStart)/1000;
+    if (!looping && elapsed >= length) {stop();return;}
+    $('playhead').style.left = (100*(clipStart + elapsed%length)/duration)+'%';
+    requestAnimationFrame(advance);
+  }
+  advance(frameStart);
+}
+/** Aggregate peaks for the overview and reject audio shorter than the editor minimum. */
+async function importFile(file) {
+  if (!file) return;
+  const request = ++loading;
+  $('status').textContent = 'Opening local audio…';
+  try {
+    context ||= new AudioContext();
+    const buffer = await context.decodeAudioData(await file.arrayBuffer());
+    if (request !== loading) return;
+    if (buffer.duration < 1) { $('status').textContent = 'Choose a file at least 1 second long.'; return; }
+    const channels = Array.from({length:buffer.numberOfChannels},(_,i) => buffer.getChannelData(i));
+    const values = Array.from({length:bins},(_,i) => {
+      const lo = Math.floor(i*buffer.length/bins), hi = Math.floor((i+1)*buffer.length/bins);
+      let peak = 0;
+      for (const channel of channels) {
+        for (let j=lo;j<hi;j+=Math.max(1,Math.floor((hi-lo)/350))) peak = Math.max(peak,Math.abs(channel[j]));
+      }
+      return peak;
+    });
+    loadSource(file.name,'Mac file',buffer.duration,buffer,values,0);
+  } catch {
+    if (request === loading) $('status').textContent = 'This browser could not decode the file. Try MP3, WAV, or M4A.';
+  }
+}
+/** Rank separated windows by envelope strength and penalize a quiet opening or abrupt cuts. */
+function findClips() {
+  const size = Math.min(30,duration);
+  const windows = [];
+  for (let lo=0;lo<=duration-size;lo+=1) windows.push(lo);
+  if (windows.at(-1) !== duration-size) windows.push(round(duration-size));
+  const at = t => wave[clamp(Math.floor(t/duration*wave.length),0,wave.length-1)];
+  const ranked = windows.map(lo => {
+    let strength=0, gaps=0;
+    const count = Math.ceil(size*4);
+    for (let i=0;i<count;i++) {
+      const value = at(lo + size*i/count);
+      strength += value;
+      if (value < .025) gaps++;
+    }
+    const edges = (at(lo)+at(lo+size-.001))/2;
+    const score = strength/count + .15*at(lo+Math.min(.7,size/2)) - .28*gaps/count - .12*edges;
+    return {start:lo,end:round(lo+size),score};
+  }).sort((a,b) => b.score-a.score);
+  stop();
+  audition = null;
+  candidates = [];
+  $('suggest-actions').hidden = true;
+  if (wave.some(v => v > .025)) {
+    for (const candidate of ranked) {
+      if (candidates.length === 3) break;
+      if (candidates.every(c => Math.abs(c.start-candidate.start)>=size*.8)) candidates.push(candidate);
+    }
+  }
+  $('suggestions').replaceChildren(...candidates.map((candidate,i) => {
+    const button = document.createElement('button');
+    button.className = 'candidate';
+    const title = document.createElement('span'), time = document.createElement('small');
+    title.textContent = ['Top pick','Alternative 1','Alternative 2'][i];
+    time.textContent = format(candidate.start)+' – '+format(candidate.end);
+    button.append(title,time);
+    button.addEventListener('click',() => {
+      stop();
+      audition = candidate;
+      $('suggest-actions').hidden = false;
+      $('suggest-note').textContent = title.textContent+' selected for audition.';
+      update();
+    });
+    return button;
+  }));
+  $('suggestions').hidden = !candidates.length;
+  $('suggest-note').textContent = candidates.length
+    ? 'Preview uses waveform ranking. The Mac app would use Apple Foundation Models to rank measured sections.'
+    : 'No strong section found. You can still trim manually.';
+  update();
+}
+function point(e) {
+  const {left,width} = timeline.getBoundingClientRect();
+  return (e.clientX-left)/width*duration;
+}
+timeline.addEventListener('pointerdown', e => {
+  if (e.button !== 0) return;
+  const t = point(e);
+  const edge = e.target === $('start-handle') ? 'start' : e.target === $('end-handle') ? 'end' : null;
+  if (edge) e.target.focus();
+  const mode = edge || (e.target === $('region') ? 'move' : 'draw');
+  drag = {mode,t,value:edge === 'end' ? end : start};
+  timeline.setPointerCapture(e.pointerId);
+});
+timeline.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const t = point(e);
+  if (drag.mode === 'draw') {
+    if (Math.abs(t-drag.t) < .2) return;
+    stop();
+    start = clamp(round(Math.min(t,drag.t)),0,round(duration-1));
+    end = clamp(round(Math.max(t,drag.t)),round(start+1),Math.min(duration,round(start+30)));
+    update();
+  } else {
+    selection(drag.mode,drag.value+t-drag.t);
+  }
+});
+for (const event of ['pointerup','pointercancel','lostpointercapture']) timeline.addEventListener(event,() => {drag = null;});
+for (const edge of ['start','end']) {
+  $(edge+'-handle').addEventListener('keydown', e => {
+    if (!['ArrowLeft','ArrowRight'].includes(e.key)) return;
+    e.preventDefault();
+    selection(edge,(edge === 'start' ? start : end)+(e.key === 'ArrowLeft' ? -1 : 1)*(edge === 'start' ? startStep : e.shiftKey ? 1 : .1));
+  });
+}
+for (const id of ['start','end','length']) $(id).addEventListener('change', e => selection(id,e.target.valueAsNumber));
+for (const id of ['preset','fade-in','fade-out','loop']) $(id).addEventListener('input',() => {stop();update();});
+$('quality').addEventListener('change',update);
+$('play').addEventListener('click',() => play());
+$('audition').addEventListener('click',() => {if (audition) play(audition);});
+$('use-clip').addEventListener('click',() => {
+  if (!audition) return;
+  stop(); start = audition.start; end = audition.end; update();
+  $('status').textContent = 'Suggested clip applied.';
+});
+for (const [id, ms] of [['step-10',10],['step-100',100]]) {
+  $(id).addEventListener('click',() => {
+    startStep = ms/1000;
+    $('step-10').setAttribute('aria-pressed',String(ms === 10));
+    $('step-100').setAttribute('aria-pressed',String(ms === 100));
+  });
+}
+$('start-back').addEventListener('click',() => selection('start',start-startStep));
+$('start-forward').addEventListener('click',() => selection('start',start+startStep));
+$('start').addEventListener('keydown',e => {
+  if (!['ArrowUp','ArrowDown'].includes(e.key)) return;
+  e.preventDefault();
+  const value = e.target.valueAsNumber;
+  selection('start',(Number.isFinite(value) ? value : start)+(e.key === 'ArrowUp' ? startStep : -startStep));
+});
+$('debug-toggle').addEventListener('click',() => {
+  const pane = $('debug');
+  pane.hidden = !pane.hidden;
+  $('debug-toggle').setAttribute('aria-expanded',String(!pane.hidden));
+  if (!pane.hidden) pane.scrollIntoView({block:'nearest'});
+});
+$('analyze').addEventListener('click',() => {
+  $('debug-status').textContent = 'Illustrative readings · '+seconds(start)+'–'+seconds(end)+' s selected. Estimated size uses live duration and quality.';
+  $('debug-result').hidden = false;
+});
+$('find').addEventListener('click',findClips);
+$('open').addEventListener('click',() => $('file').click());
+$('file').addEventListener('change',e => {importFile(e.target.files[0]);e.target.value='';});
+document.addEventListener('dragover',e => {
+  if (e.dataTransfer.types.includes('Files')) {
+    e.preventDefault(); $('main').classList.add('drop');
+  }
+});
+document.addEventListener('dragleave',e => {
+  if (!e.relatedTarget) $('main').classList.remove('drop');
+});
+document.addEventListener('drop',e => {
+  if (!e.dataTransfer.files.length) return;
+  e.preventDefault(); $('main').classList.remove('drop'); importFile(e.dataTransfer.files[0]);
+});
+for (const button of document.querySelectorAll('[data-close]')) button.addEventListener('click',() => button.closest('dialog').close());
+$('link').addEventListener('click',() => {
+  $('link-status').textContent = '';
+  $('link-dialog').showModal();
+});
+$('link-form').addEventListener('submit',e => {
+  e.preventDefault();
+  const url = new URL($('url').value), host = url.hostname.replace(/^(www\.|m\.)/,'');
+  const video = host === 'youtu.be' ? url.pathname.slice(1) : host === 'youtube.com'
+    ? (url.pathname === '/watch' ? url.searchParams.get('v') : url.pathname.match(/^\/shorts\/([^/]+)$/)?.[1]) : null;
+  if (!['https:','http:'].includes(url.protocol) || !video || !/^[A-Za-z0-9_-]{11}$/.test(video)) {
+    $('link-status').textContent = 'Enter a YouTube video or Short URL.'; return;
+  }
+  loading++;
+  loadSource('YouTube sample','Simulated YouTube import',144,null,demoWave,0);
+  $('link-dialog').close();
+  $('status').textContent = 'Sample loaded for the YouTube workflow.';
+});
+$('export').addEventListener('click',() => {
+  stop();
+  $('export-name').value = sourceName.replace(/\.[a-z0-9]{2,5}$/i,'');
+  $('export-details').textContent = seconds(round(end-start))+' s · '+$('output-facts').textContent+' · '+$('preset').selectedOptions[0].textContent;
+  $('export-status').textContent = '';
+  $('export-dialog').showModal();
+});
+$('export-form').addEventListener('submit',e => {
+  e.preventDefault();
+  const name = $('export-name').value.trim().replace(/\.m4r$/i,'');
+  $('export-status').textContent = name ? 'Export preview for “'+name+'.m4r”. File creation is simulated.' : 'Enter a ringtone name.';
+});
+new ResizeObserver(drawWave).observe(timeline);
+loadSource('Afterglow','Demo timeline',144,null,demoWave,32);
+</script>
+</body>
+</html>

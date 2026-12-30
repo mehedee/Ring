@@ -71,6 +71,7 @@ struct RawSampleWindow: Sendable, Equatable {
 protocol WaveformProviding: Sendable {
     func waveform(for url: URL, progress: @Sendable @escaping (Double) -> Void) async throws -> WaveformData
     func rawSamples(for url: URL, from start: Int64, count: Int) async throws -> RawSampleWindow
+    func clearCache() async throws
 }
 
 /// Generates waveform envelopes off the main actor by streaming the file in chunks
@@ -78,6 +79,7 @@ protocol WaveformProviding: Sendable {
 actor WaveformService: WaveformProviding {
     private var memoryCache: [String: WaveformData] = [:]
     private var memoryOrder: [String] = []
+    private var cacheGeneration = 0
     private let cacheDirectory: URL?
     private let maxMemoryEntries = 4
 
@@ -101,8 +103,9 @@ actor WaveformService: WaveformProviding {
             progress(1)
             return cached
         }
+        let generation = cacheGeneration
         let data = try await Self.generate(url: url, progress: progress)
-        if let key {
+        if let key, generation == cacheGeneration {
             remember(data, key: key)
             saveToDisk(data, key: key)
         }
@@ -113,9 +116,13 @@ actor WaveformService: WaveformProviding {
         try await Self.readRaw(url: url, start: start, count: count)
     }
 
-    func clearMemory() {
+    func clearCache() async throws {
+        cacheGeneration += 1
         memoryCache.removeAll()
         memoryOrder.removeAll()
+        if let cacheDirectory, FileManager.default.fileExists(atPath: cacheDirectory.path) {
+            try FileManager.default.removeItem(at: cacheDirectory)
+        }
     }
 
     // MARK: Generation

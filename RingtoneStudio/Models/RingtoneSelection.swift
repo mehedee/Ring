@@ -86,18 +86,16 @@ struct SelectionRules: Sendable, Equatable {
 
 /// Fine-tuning increments for selection boundaries.
 enum NudgeStep: Int, CaseIterable, Identifiable, Sendable {
-    case oneMillisecond = 1
-    case tenMilliseconds = 10
     case hundredMilliseconds = 100
+    case fiveHundredMilliseconds = 500
     case oneSecond = 1000
 
     var id: Int { rawValue }
     var milliseconds: Int64 { Int64(rawValue) }
     var label: String {
         switch self {
-        case .oneMillisecond: "1 ms"
-        case .tenMilliseconds: "10 ms"
         case .hundredMilliseconds: "100 ms"
+        case .fiveHundredMilliseconds: "500 ms"
         case .oneSecond: "1 s"
         }
     }

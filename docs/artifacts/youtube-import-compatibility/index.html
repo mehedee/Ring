@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ring YouTube import</title>
+<style>body{max-width:740px;margin:3rem auto;padding:0 1rem;font:16px/1.6 system-ui;color:#25252b;background:#fafafa}</style>
+<h1>Ring YouTube import</h1>
+<p><strong>Ring 1.0.1 package verified</strong> · <time>2026-12-31 04:01 +0600</time></p>
+<p>Ring strips playlist, radio, and tracking parameters when the link identifies one video. It requests an audio-only M4A directly. If YouTube only offers a compatible MP4, macOS extracts its audio into an M4A.</p>
+<h2>Version check</h2>
+<p>Three older development builds contain the error about decoding the highest-quality WebM track. Ring 1.0.1 uses the direct M4A selector and its packaged executable no longer contains that error. The previous 1.0.0 disk image was preserved.</p>
+<h2>Verification</h2>
+<p>The 1.0.1 disk image checksum, mounted app version and build number, code signature, and arm64/x86_64 slices of the app and both helpers were verified. The same downloader was exercised in the preceding build with a live spoken-video import and 92 passing native tests. A source that offers only WebM still needs a separate compatibility path.</p>
+<ul>
+<li><a href="../../../dist/RingtoneStudio-1.0.1.dmg">Ring 1.0.1 disk image</a></li>
+<li><a href="../../../build/ring-1.0.1-dmg.log">Packaging log</a></li>
+<li><a href="../../../build/waveform-youtube-test.log">Downloader regression test log</a></li>
+</ul>
+</html>

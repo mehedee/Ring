@@ -1,24 +1,17 @@
 import AppKit
 import Observation
 
+/// What the listener hears. Both play only the selected clip.
 enum PreviewMode: String, CaseIterable, Identifiable {
-    case original, processed, encoded
+    case processed, original
     var id: String { rawValue }
-    var label: String {
-        switch self {
-        case .original: "Original"
-        case .processed: "Processed"
-        case .encoded: "Encoded AAC"
-        }
-    }
+    var label: String { rawValue.capitalized }
 }
 
 enum PlaybackState: Equatable { case stopped, playing, paused }
 
-enum PlaybackScope: Equatable { case selection, entireSource }
-
 enum InspectorTab: String, CaseIterable, Identifiable {
-    case info, processing, analysis
+    case sound, details
     var id: String { rawValue }
     var label: String { rawValue.capitalized }
 }
@@ -49,31 +42,41 @@ final class EditorViewModel {
     private(set) var waveform: WaveformData?
     private(set) var waveformProgress: Double = 0
     private(set) var isImporting = false
+    private(set) var clipSuggestions: [ClipSuggestion]?
+    private(set) var clipRequest = ClipRequest()
+    private(set) var suggestionFailure: String?
+    private(set) var isFindingSuggestions = false
+    @ObservationIgnored private var songAnalysis: SongAnalysis?
+    @ObservationIgnored private var suggestionTask: Task<Void, Never>?
     var alert: AlertItem?
 
     private(set) var rules: SelectionRules?
     private(set) var selection = RingtoneSelection(start: 0, end: 0)
     var fades = FadeSettings() { didSet { if fades != oldValue { invalidateRender() } } }
     var processing = ProcessingSettings() { didSet { if processing != oldValue { invalidateRender() } } }
-    var encoding = EncodingSettings() { didSet { if encoding != oldValue { invalidateEncodedPreview() } } }
+    var encoding = EncodingSettings()
 
     // MARK: Waveform view
     private(set) var framesPerPoint: Double = 1
     private(set) var visibleStart: Double = 0
     private(set) var viewWidth: Double = 0
     private(set) var rawWindow: RawSampleWindow?
+    /// Changes when the view should glide to the clip instead of jumping.
+    private(set) var framingID = 0
+    @ObservationIgnored private var isClipFramed = false
     static let minimumFramesPerPoint = 1.0 / 16
 
     // MARK: Playback
     private(set) var playheadFrame: Int64 = 0
     private(set) var playbackState: PlaybackState = .stopped
-    private(set) var playbackScope: PlaybackScope = .selection
     var loopSelection = false
-    var previewMode: PreviewMode = .original { didSet { if previewMode != oldValue { stop() } } }
+    var previewMode: PreviewMode = .processed { didSet { if previewMode != oldValue { switchPreview() } } }
     var volume: Double = 0.8 { didSet { playback.volume = Float(volume) } }
-    var nudgeStep: NudgeStep = .tenMilliseconds
+    var nudgeStep: NudgeStep = .hundredMilliseconds
     private(set) var isPreparingPreview = false
-    @ObservationIgnored private var playStartFrame: Int64 = 0
+    /// The settings behind the processed audio that is playing, so a change is heard without pressing Play again.
+    @ObservationIgnored private var playingSettings: RenderSettings?
+    @ObservationIgnored private var previewTask: Task<Void, Never>?
     @ObservationIgnored private var playheadTask: Task<Void, Never>?
 
     // MARK: Processing / analysis
@@ -85,13 +88,13 @@ final class EditorViewModel {
     @ObservationIgnored private var decodedSelection: (RingtoneSelection, PCMAudio)?
     @ObservationIgnored private var renderTask: Task<Void, Never>?
     @ObservationIgnored private var analysisTask: Task<Void, Never>?
-    @ObservationIgnored private var encodedPreview: (key: String, url: URL)?
+    @ObservationIgnored private var downloadedDirectory: URL?
     @ObservationIgnored private var loadTask: Task<Void, Never>?
     @ObservationIgnored private var rawTask: Task<Void, Never>?
 
     // MARK: Chrome
-    var showInspector = true
-    var inspectorTab: InspectorTab = .info
+    var showInspector = false
+    var inspectorTab: InspectorTab = .sound
     var isExportPresented = false
 
     init(preferences: PreferencesStore,
@@ -113,7 +116,6 @@ final class EditorViewModel {
         applyDefaultsFromPreferences()
         self.playback.volume = Float(volume)
         self.playback.onFinished = { [weak self] in self?.playbackFinished() }
-        Self.purgePreviewDirectory()
     }
 
     var hasDocument: Bool { source != nil }
@@ -134,17 +136,31 @@ final class EditorViewModel {
     func open(_ url: URL) {
         loadTask?.cancel()
         stop()
-        loadTask = Task { await load(url) }
+        loadTask = Task { await load(url, suggestClipsOnImport: true) }
     }
 
-    func load(_ url: URL) async {
+    /// Pass ownership of a freshly downloaded source to the normal import path.
+    func openDownloaded(_ url: URL, directory: URL) {
+        loadTask?.cancel()
+        loadTask = Task { await load(url, managedDirectory: directory, suggestClipsOnImport: true) }
+    }
+
+    func load(_ url: URL, managedDirectory: URL? = nil, suggestClipsOnImport: Bool = false) async {
+        var adopted = false
         isImporting = true
-        defer { isImporting = false }
+        defer {
+            isImporting = false
+            if !adopted, let managedDirectory { YouTubeImportService.releaseDownload(managedDirectory) }
+        }
         do {
             let info = try await importer.importAudio(at: url)
             try Task.checkCancellation()
             install(info)
-            preferences.addRecent(url)
+            removeDownloadedSource()
+            downloadedDirectory = managedDirectory
+            adopted = true
+            if managedDirectory == nil { preferences.addRecent(url) }
+            if suggestClipsOnImport, preferences.suggestClips { findClipSuggestions(selectBest: preferences.startOnBestPick) }
             waveformProgress = 0
             let data = try await waveforms.waveform(for: url) { [weak self] fraction in
                 Task { @MainActor in self?.waveformProgress = fraction }
@@ -163,10 +179,10 @@ final class EditorViewModel {
     /// Resets all per-document state for a newly imported file and releases the previous one.
     private func install(_ info: AudioSourceInfo) {
         stop()
+        resetClipSuggestions()
         renderTask?.cancel()
         analysisTask?.cancel()
         rawTask?.cancel()
-        invalidateEncodedPreview()
         decodedSelection = nil
         processedResult = nil
         originalMetrics = nil
@@ -179,6 +195,7 @@ final class EditorViewModel {
         selection = rules.defaultSelection(preferredDuration: preferences.defaultDuration)
         playheadFrame = selection.start
         applyDefaultsFromPreferences()
+        showInspector = preferences.showInspectorOnOpen
         fitToWindow()
         invalidateRender()
     }
@@ -191,11 +208,12 @@ final class EditorViewModel {
 
     func closeDocument() {
         stop()
+        resetClipSuggestions()
         loadTask?.cancel()
         renderTask?.cancel()
         analysisTask?.cancel()
-        invalidateEncodedPreview()
         source = nil
+        removeDownloadedSource()
         waveform = nil
         rules = nil
         decodedSelection = nil
@@ -205,7 +223,77 @@ final class EditorViewModel {
         rawWindow = nil
     }
 
+    private func removeDownloadedSource() {
+        if let downloadedDirectory {
+            YouTubeImportService.releaseDownload(downloadedDirectory)
+            self.downloadedDirectory = nil
+        }
+    }
+
+    /// Measures the song once, then answers the request from those measurements.
+    /// The clip is only changed when it is still the untouched starting one, or when the listener asked for another.
+    func findClipSuggestions(_ request: ClipRequest = ClipRequest(), selectBest: Bool = false) {
+        findClipSuggestions(selectBest: selectBest) { request }
+    }
+
+    /// Finds clips from a description such as "something calmer, about 15 seconds".
+    func findClipSuggestions(describedAs text: String) {
+        findClipSuggestions(selectBest: true) { await ClipSuggestionService().interpret(text) }
+    }
+
+    private func findClipSuggestions(selectBest: Bool, request: @escaping @Sendable () async -> ClipRequest) {
+        guard let source, let rules else { return }
+        suggestionTask?.cancel()
+        let untouched = selection
+        isFindingSuggestions = true
+        suggestionFailure = nil
+        suggestionTask = Task { [weak self, songAnalysis, length = preferences.defaultDuration] in
+            do {
+                let service = ClipSuggestionService()
+                let request = await request()
+                let analysis = if let songAnalysis { songAnalysis } else { try await service.analyze(source) }
+                let clips = try await service.clips(for: request, in: analysis, source: source, rules: rules, defaultLength: length)
+                try Task.checkCancellation()
+                guard let self else { return }
+                self.songAnalysis = analysis
+                self.clipRequest = request
+                self.clipSuggestions = clips
+                if selectBest, self.selection == untouched, !self.isPlaying, let best = clips.first { self.select(best) }
+            } catch {
+                guard !Task.isCancelled else { return }
+                self?.suggestionFailure = error.localizedDescription
+            }
+            self?.isFindingSuggestions = false
+            self?.suggestionTask = nil
+        }
+    }
+
+    private func resetClipSuggestions() {
+        suggestionTask?.cancel()
+        suggestionTask = nil
+        songAnalysis = nil
+        clipRequest = ClipRequest()
+        clipSuggestions = nil
+        suggestionFailure = nil
+        isFindingSuggestions = false
+    }
+
     // MARK: - Selection
+
+    func playSuggestedClip(_ clip: ClipSuggestion) {
+        guard select(clip) else { return }
+        playSelection()
+    }
+
+    @discardableResult
+    private func select(_ clip: ClipSuggestion) -> Bool {
+        guard rules?.isValid(clip.selection) == true else { return false }
+        stop()
+        updateSelection(clip.selection)
+        playheadFrame = clip.selection.start
+        frameSelection()
+        return true
+    }
 
     func setSelectionStart(_ frame: Int64) {
         guard let rules else { return }
@@ -297,12 +385,18 @@ final class EditorViewModel {
 
     var clippingWarning: String? {
         guard let result = processedResult, result.peak >= 1 else { return nil }
-        return String(format: "Processed peak reaches %@. The output will clip; lower the gain or enable the limiter.",
+        return String(format: "Processed peak reaches %@. The ringtone may crackle. Turn on Louder on iPhone, or lower the gain.",
                       AudioFormatting.decibels(DSP.linearToDB(Double(result.peak)), unit: "dBFS"))
     }
 
+    private struct RenderSettings: Equatable {
+        let selection: RingtoneSelection, fades: FadeSettings, processing: ProcessingSettings
+    }
+
+    private var renderSettings: RenderSettings { RenderSettings(selection: selection, fades: fades, processing: processing) }
+
     private func invalidateRender() {
-        invalidateEncodedPreview()
+        cancelPendingPreview()
         renderTask?.cancel()
         guard let source else { return }
         let selection = selection, fades = fades, processing = processing
@@ -317,9 +411,14 @@ final class EditorViewModel {
                 guard !Task.isCancelled else { return }
                 self.processedResult = result
                 self.isRendering = false
-                if self.inspectorTab == .analysis && self.showInspector { self.runAnalysis() }
+                if self.inspectorTab == .details && self.showInspector { self.runAnalysis() }
                 else { self.originalMetrics = nil; self.processedMetrics = nil }
+                if self.isPlaying, let playing = self.playingSettings, playing != self.renderSettings {
+                    self.playSelection(from: self.playheadFrame)
+                }
             } catch {
+                guard !Task.isCancelled else { return }
+                self.processedResult = nil
                 self.isRendering = false
             }
         }
@@ -328,7 +427,8 @@ final class EditorViewModel {
     private func originalAudio(for selection: RingtoneSelection, url: URL) async throws -> PCMAudio {
         if let cached = decodedSelection, cached.0 == selection { return cached.1 }
         let audio = try await processor.decode(url: url, selection: selection)
-        decodedSelection = (selection, audio)
+        try Task.checkCancellation()
+        if source?.url == url { decodedSelection = (selection, audio) }
         return audio
     }
 
@@ -374,40 +474,32 @@ final class EditorViewModel {
             playbackState = .playing
             startPlayheadUpdates()
         case .stopped:
-            if previewMode == .original && !loopSelection {
-                playEntireSource(from: playheadFrame)
-            } else {
-                playSelection()
-            }
+            playSelection(from: playheadFrame)
         }
     }
 
+    /// Plays the clip from `frame`, or from its start when `frame` is outside the clip.
     func playSelection(from frame: Int64? = nil) {
         guard let source else { return }
-        let begin = frame.map { min(max($0, selection.start), selection.end - 1) } ?? selection.start
-        playbackScope = .selection
-        playStartFrame = begin
-        switch previewMode {
-        case .original:
-            if loopSelection {
-                Task { await playBufferPreview(original: true, from: begin) }
-            } else {
-                perform { try self.playback.playSource(url: source.url, from: begin, to: self.selection.end) }
-            }
-        case .processed:
-            Task { await playBufferPreview(original: false, from: begin) }
-        case .encoded:
-            Task { await playEncodedPreview() }
+        cancelPendingPreview()
+        let begin = frame.flatMap { $0 >= selection.start && $0 < selection.end - 1 ? $0 : nil } ?? selection.start
+        if previewMode == .original {
+            playingSettings = renderSettings
+            perform { try self.playback.playSource(url: source.url, from: begin, to: self.selection.end) }
+        } else {
+            previewTask = Task { await playProcessed(from: begin) }
         }
     }
 
-    func playEntireSource(from frame: Int64? = nil) {
-        guard let source else { return }
-        var begin = frame ?? playheadFrame
-        if begin >= totalFrames - 1 { begin = 0 }
-        playbackScope = .entireSource
-        playStartFrame = begin
-        perform { try self.playback.playSource(url: source.url, from: begin, to: source.frameCount) }
+    /// Switching what you hear keeps your place in the clip.
+    private func switchPreview() {
+        let frame = playheadFrame
+        if isPlaying {
+            playSelection(from: frame)
+        } else {
+            stop()
+            playheadFrame = frame
+        }
     }
 
     func restartSelection() {
@@ -415,21 +507,23 @@ final class EditorViewModel {
         playSelection()
     }
 
+    private func cancelPendingPreview() {
+        previewTask?.cancel()
+        previewTask = nil
+        isPreparingPreview = false
+    }
+
     func stop() {
+        cancelPendingPreview()
         let wasActive = playbackState != .stopped
+        playingSettings = nil
         playback.stop()
         playbackState = .stopped
         stopPlayheadUpdates()
-        if wasActive { playheadFrame = playStartFrame }
+        if wasActive { playheadFrame = selection.start }
     }
 
-    func toggleLoop() {
-        loopSelection.toggle()
-        if playbackState != .stopped && playbackScope == .selection {
-            stop()
-            playSelection()
-        }
-    }
+    func toggleLoop() { loopSelection.toggle() }
 
     func seek(to frame: Int64) {
         guard let rules else { return }
@@ -439,16 +533,11 @@ final class EditorViewModel {
             if playbackState == .paused { stop(); playheadFrame = target }
             return
         }
-        switch playbackScope {
-        case .entireSource:
-            playEntireSource(from: target)
-        case .selection:
-            if target >= selection.start && target < selection.end && previewMode != .encoded {
-                playSelection(from: target)
-            } else {
-                stop()
-                playheadFrame = target
-            }
+        if target >= selection.start && target < selection.end {
+            playSelection(from: target)
+        } else {
+            stop()
+            playheadFrame = target
         }
     }
 
@@ -456,92 +545,53 @@ final class EditorViewModel {
         seek(to: playheadFrame + TimeCode.frames(fromSeconds: seconds, sampleRate: sampleRate))
     }
 
-    private func playBufferPreview(original: Bool, from begin: Int64) async {
+    private func playProcessed(from begin: Int64) async {
         guard let source else { return }
         isPreparingPreview = true
-        defer { isPreparingPreview = false }
+        defer { if !Task.isCancelled { isPreparingPreview = false; previewTask = nil } }
+        let settings = renderSettings
         do {
             var audio: PCMAudio
-            if original {
-                audio = try await originalAudio(for: selection, url: source.url)
-            } else if let ready = processedResult, !isRendering, ready.audio.frameCount == Int(selection.length) {
+            if let ready = processedResult, !isRendering {
                 audio = ready.audio
             } else {
-                let decoded = try await originalAudio(for: selection, url: source.url)
-                let result = await processor.process(decoded, settings: processing, fades: fades)
-                processedResult = result
-                audio = result.audio
+                let decoded = try await originalAudio(for: settings.selection, url: source.url)
+                try Task.checkCancellation()
+                audio = await processor.process(decoded, settings: settings.processing, fades: settings.fades).audio
             }
-            let offset = Int(begin - selection.start)
-            let loops = loopSelection && offset == 0
+            try Task.checkCancellation()
+            let offset = Int(begin - settings.selection.start)
             if offset > 0 && offset < audio.frameCount {
                 audio = PCMAudio(channels: audio.channels.map { Array($0[offset...]) }, sampleRate: audio.sampleRate)
             }
-            let timelineStart = selection.start + Int64(offset)
-            perform { try self.playback.playBuffer(audio, timelineStart: timelineStart, timelineSampleRate: source.sampleRate, loops: loops) }
+            perform { try self.playback.playBuffer(audio, timelineStart: begin, timelineSampleRate: source.sampleRate, loops: false) }
+            playingSettings = settings
         } catch {
+            guard !Task.isCancelled else { return }
             alert = AlertItem(title: "Preview Failed", message: error.localizedDescription)
         }
     }
 
-    private func playEncodedPreview() async {
-        guard let source else { return }
-        isPreparingPreview = true
-        defer { isPreparingPreview = false }
+    /// Clear regenerable data while retaining the active source and any export.
+    func clearCache() async throws {
+        try await waveforms.clearCache()
+        try YouTubeImportService.clearInactiveDownloads()
+    }
+
+    /// Called when the export sheet closes after a successful export.
+    /// A downloaded song is closed with its file. Songs opened from disk stay open and are never touched.
+    func cleanUpAfterExport() async {
+        guard preferences.cleanUpAfterExport else { return }
+        if downloadedDirectory != nil { closeDocument() }
         do {
-            let url = try await encodedPreviewURL(source: source)
-            perform {
-                try self.playback.playEncoded(url: url, timelineStart: self.selection.start,
-                                              timelineFrames: self.selection.length, loops: self.loopSelection)
-            }
+            try await clearCache()
         } catch {
-            alert = AlertItem(title: "Encoded Preview Failed", message: error.localizedDescription)
+            alert = AlertItem(title: "Couldn’t Clean Up", message: "The ringtone was saved, but some temporary files remain. \(error.localizedDescription)")
         }
-    }
-
-    /// Encodes the current ringtone to a temporary .m4r with the current export settings (cached until anything changes).
-    func encodedPreviewURL(source: AudioSourceInfo) async throws -> URL {
-        let key = "\(selection)|\(fades)|\(processing)|\(encoding)"
-        if let cached = encodedPreview, cached.key == key, FileManager.default.fileExists(atPath: cached.url.path) {
-            return cached.url
-        }
-        invalidateEncodedPreview()
-        let resolved = try encoder.resolve(encoding, sourceSampleRate: source.sampleRate, sourceChannels: source.channelCount)
-        let decoded = try await originalAudio(for: selection, url: source.url)
-        let processed = await processor.process(decoded, settings: processing, fades: fades)
-        let dir = Self.previewDirectory
-        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        let url = dir.appendingPathComponent("preview-\(UUID().uuidString).m4r")
-        do {
-            _ = try await encoder.encode(processed.audio, as: resolved, to: url, tags: nil) { _ in }
-        } catch {
-            try? FileManager.default.removeItem(at: url)
-            throw error
-        }
-        encodedPreview = (key, url)
-        return url
-    }
-
-    private func invalidateEncodedPreview() {
-        if let preview = encodedPreview {
-            if playbackState != .stopped && previewMode == .encoded { stop() }
-            try? FileManager.default.removeItem(at: preview.url)
-            encodedPreview = nil
-        }
-    }
-
-    static var previewDirectory: URL {
-        FileManager.default.temporaryDirectory.appendingPathComponent("RingtoneStudio-Preview", isDirectory: true)
-    }
-
-    static func purgePreviewDirectory() {
-        try? FileManager.default.removeItem(at: previewDirectory)
     }
 
     func playExportedFile(_ url: URL) {
         stop()
-        playbackScope = .selection
-        playStartFrame = selection.start
         perform {
             try self.playback.playEncoded(url: url, timelineStart: self.selection.start, timelineFrames: self.selection.length, loops: false)
         }
@@ -561,8 +611,12 @@ final class EditorViewModel {
     private func playbackFinished() {
         playbackState = .stopped
         stopPlayheadUpdates()
-        playheadFrame = playbackScope == .selection ? selection.start : playStartFrame
+        playheadFrame = selection.start
+        if loopSelection && !isExportPresented { playSelection() }
     }
+
+    /// The exact position for the moving playhead, read once per screen refresh.
+    var livePlayhead: Int64 { isPlaying ? playback.currentTimelineFrame() ?? playheadFrame : playheadFrame }
 
     private func startPlayheadUpdates() {
         playheadTask?.cancel()
@@ -573,7 +627,8 @@ final class EditorViewModel {
                     self.playheadFrame = frame
                     self.followPlayhead()
                 }
-                try? await Task.sleep(for: .milliseconds(33))
+                // Only the clock and scrolling need this; the waveform reads `livePlayhead` itself.
+                try? await Task.sleep(for: .milliseconds(100))
             }
         }
     }
@@ -593,12 +648,26 @@ final class EditorViewModel {
         guard width > 0, abs(width - viewWidth) > 0.5 else { return }
         let wasFit = viewWidth == 0 || isZoomedToFit
         viewWidth = width
-        if wasFit { fitToWindow() } else { setZoom(framesPerPoint: framesPerPoint, start: visibleStart) }
+        if wasFit { fitToWindow() } else if isClipFramed { showClip() } else { setZoom(framesPerPoint: framesPerPoint, start: visibleStart) }
     }
 
     func fitToWindow() {
         guard totalFrames > 0, viewWidth > 0 else { return }
         setZoom(framesPerPoint: maximumFramesPerPoint, start: 0)
+    }
+
+    /// Shows the clip with a little of the song on each side.
+    func frameSelection() {
+        framingID += 1
+        showClip()
+    }
+
+    private func showClip() {
+        guard totalFrames > 0, viewWidth > 0 else { return }
+        let margin = Double(selection.length) * 0.16
+        let fpp = min((Double(selection.length) + 2 * margin) / viewWidth, maximumFramesPerPoint)
+        setZoom(framesPerPoint: fpp, start: Double(selection.start) - margin)
+        isClipFramed = true
     }
 
     func zoomIn() { zoom(by: 0.5, anchor: zoomAnchor) }
@@ -628,6 +697,7 @@ final class EditorViewModel {
 
     private func setZoom(framesPerPoint fpp: Double, start: Double) {
         framesPerPoint = fpp
+        isClipFramed = false
         let maxStart = max(0, Double(totalFrames) - visibleFrames)
         visibleStart = min(max(0, start), maxStart)
         updateRawWindow()
@@ -677,8 +747,10 @@ final class EditorViewModel {
     }
 
     func applicationWillTerminate() {
+        loadTask?.cancel()
+        resetClipSuggestions()
         stop()
-        Self.purgePreviewDirectory()
+        removeDownloadedSource()
     }
 }
 

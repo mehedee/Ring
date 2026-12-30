@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Automatic clip suggestions</title>
+<style>body{max-width:740px;margin:3rem auto;padding:0 1rem;font:16px/1.6 system-ui;color:#25252b;background:#fafafa}</style>
+<h1>Automatic clip suggestions</h1>
+<p><strong>Local build verified</strong> · <time>2026-12-31 03:42 +0600</time></p>
+<p>Ring automatically analyzes local and YouTube imports and presents up to five ranked suggestions. The trim stays editable and audition leaves the range in place. Interior candidates need a quiet lead-in before a sustained onset, with 100 ms of lead-in kept in the clip.</p>
+<h2>Verification</h2>
+<p>The native test suite passed 90 tests. A six-phrase synthetic fixture produced five suggestions with verified lead-ins. The local import and mocked YouTube handoff both trigger analysis. The Apple model ran locally. Waveform analysis does not verify word boundaries in a dense mix.</p>
+<ul>
+<li><a href="../../../build/RingAutomaticClipsRelease/Build/Products/Release/Ringtone%20Studio.app">Universal Ring app</a></li>
+<li><a href="../../../build/youtube-import-test.log">Native test log</a></li>
+<li><a href="../../../build/youtube-import-release.log">Release build log</a></li>
+</ul>
+</html>

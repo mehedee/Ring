@@ -140,7 +140,10 @@ final class AudioPlaybackService: AudioPlaying {
               let playerTime = player.playerTime(forNodeTime: nodeTime) else {
             return startFrame(of: content)
         }
-        let played = max(0, playerTime.sampleTime)
+        // The render clock moves once per audio buffer. Adding the time since then keeps the playhead smooth at 120 Hz.
+        let elapsed = isPlaying && nodeTime.isHostTimeValid
+            ? AVAudioTime.seconds(forHostTime: mach_absolute_time()) - AVAudioTime.seconds(forHostTime: nodeTime.hostTime) : 0
+        let played = max(0, playerTime.sampleTime + Int64(min(max(elapsed, -0.1), 0.1) * playerTime.sampleRate))
         switch content {
         case let .sourceSegment(start, end):
             return min(start + played, end)

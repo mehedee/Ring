@@ -53,7 +53,7 @@ html{scroll-padding-top:calc(var(--nav-height,96px) + 16px)}.artifact-toolbar{po
 
 <section id="scope"><h2>Outcome and scope</h2>
 <p><strong>User outcome:</strong> drop an MP3 (or WAV/M4A/AAC/ALAC/FLAC/AIFF) onto the window, pick a ringtone region on a zoomable waveform, fine-tune to the millisecond, preview original / processed / encoded audio, and save a valid <code>.m4r</code> that keeps the source's tonal character and bass.</p>
-<p><strong>Approved scope (2026-12-19):</strong> spec phases 1–6 in <code>/Users/mehedee/Projects/Mac/Ring</code>; local git with per-phase commits (no remote pushes); artifacts tracked in <code>docs/artifacts/</code>; the user's three MP3s in <code>~/Downloads</code> used read-only as test inputs (not copied into the repo).</p>
+<p><strong>Approved scope (2026-12-19):</strong> spec phases 1–6 in this repository; local git with per-phase commits (no remote pushes); artifacts tracked in <code>docs/artifacts/</code>; the user's three MP3s in <code>~/Downloads</code> used read-only as test inputs (not copied into the repo).</p>
 <p><strong>Excluded:</strong> direct iPhone ringtone installation, haptic/AHAP generation (future), notarisation (DMG is ad-hoc signed), any claim of bit-identity with Apple's iTunes Plus preset.</p>
 <p><strong>Engineering boundaries:</strong> SwiftUI views → <code>@MainActor</code> view models → protocol-based services (import, metadata, waveform, playback, processing, analysis, encoding, export). Expensive work runs off the main actor with cancellation. Selection is stored as integer sample frames.</p></section>
 

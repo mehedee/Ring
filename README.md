@@ -1,109 +1,61 @@
-# Ringtone Studio
+<p align="center"><img src="docs/images/icon.png" width="128" alt="Ring icon: a sound wave inside a ring"></p>
 
-A native macOS app for turning an audio file into an iPhone ringtone (`.m4r`). You pick a region on a zoomable waveform, fine-tune it to the millisecond, preview the original, processed and actual AAC-encoded audio, and export with Apple's own CoreAudio AAC encoder. It runs fully offline and has no third-party dependencies.
+<h1 align="center">Ring</h1>
 
-- **Inputs:** MP3, WAV, AIFF, M4A/AAC (also ADTS), ALAC, FLAC and CAF. Files can be opened with ⌘O, the Open Audio button, Open Recent, or drag and drop onto the window.
-- **Output:**
-  - MPEG-4 AAC-LC in `.m4r`, 256 kbps constrained VBR at maximum encoder quality (the *iTunes Plus Compatible* profile).
-  - Other profiles: 192 kbps, 320 kbps, or a custom bitrate.
-- **Defaults:**
-  - 29 s selection, fade-in off, 2 s linear fade-out.
-  - *Original Fidelity* preset: no EQ, compression or normalization.
-  - Export folder `~/Downloads`, file named after the source.
+<p align="center">Turn any song into an iPhone ringtone. Ring finds the best part, plays it the way your iPhone will, and exports it in a click.</p>
 
-## Requirements
+<p align="center"><a href="https://github.com/mehedee/Ring/releases/latest"><b>Download for Mac</b></a>, macOS 15 or later, Apple silicon and Intel</p>
 
-- macOS 15.0 or later. The app is universal (Apple Silicon and Intel).
-- Building from source needs Xcode 16 or later. It was developed with Xcode 27.3 and Swift 6.4. XcodeGen is optional and only needed to regenerate the project.
+![Ring with a song open, the best part selected and three suggestions below the waveform](docs/images/editor.png)
 
-## Build and run
+## It finds the part worth ringing
 
-```bash
-open RingtoneStudio.xcodeproj          # then ⌘R in Xcode
-# or from the command line:
-xcodebuild -project RingtoneStudio.xcodeproj -scheme RingtoneStudio -configuration Release \
-  -destination 'generic/platform=macOS' -derivedDataPath build/ReleaseDerivedData build
-open "build/ReleaseDerivedData/Build/Products/Release/Ringtone Studio.app"
-```
+- **Three picks for every song.** Ring listens for the places where the music lifts, the parts that repeat, and the strong beats, then opens on the best one. Each pick says why it was chosen.
+- **Ask in plain words.** "Something calmer, about 15 seconds" or "more energy near the end" gives you new picks. One-tap choices cover the common wishes.
+- **Clean starts.** Every pick begins on a beat, so nothing sounds cut off.
+- **Private.** The analysis runs on your Mac. Your audio never leaves it.
 
-The Xcode project is generated from `project.yml`. After adding or removing source files, run `xcodegen generate`.
+![Asking for a calmer 15 second clip](docs/images/ask.png)
 
-## Tests
+## What you hear is what will ring
 
-```bash
-xcodebuild -project RingtoneStudio.xcodeproj -scheme RingtoneStudio \
-  -destination 'platform=macOS,arch=arm64' test
-```
+- **Processed or Original.** Processed is the clip as your iPhone will play it, with its fades and sound settings. Original is the same clip, untouched. Switching keeps your place.
+- **Always the clip.** Play never wanders into the rest of the song.
+- **Changes while it plays.** Adjust the sound and hear it at once.
 
-- There are 82 Swift Testing tests in 14 suites.
-- The tests generate their own audio at runtime (WAV, AIFF, ALAC, FLAC, AAC, corrupted files, Unicode filenames).
-- MP3 and reference-use-case tests read three MP3s from `~/Downloads` without modifying them. Set `RS_FIXTURE_MP3_DIR` to use another folder. Tests that need missing files are skipped.
+## Songs from anywhere
 
-## Building a distributable DMG
+- **Your files.** MP3, WAV, AIFF, M4A, AAC, Apple Lossless, FLAC and CAF, by drag and drop or from the file picker.
+- **A YouTube link.** Paste it in the start window and Ring brings in only the audio. Please download only what you have the right to use.
 
-```bash
-scripts/build_dmg.sh        # → dist/RingtoneStudio-1.0.0.dmg (Release, universal, ad-hoc signed)
-```
+## A waveform that feels like glass
 
-The script:
-1. Builds Release for `generic/platform=macOS` (arm64 and x86_64).
-2. Stages the app next to an `/Applications` link.
-3. Creates a compressed UDZO image with `hdiutil`.
+- Native Liquid Glass on macOS 26 and later, with a translucent window on macOS 15.
+- The playhead glides at up to 120 frames a second on ProMotion displays.
+- Fades shape the bars, so the clip looks the way it sounds.
+- Three waveform colors: Ice, Champagne and Orchid. Two icons: Midnight and Pearl.
 
-The app is **ad-hoc signed and not notarized**. On another Mac, Gatekeeper will block the first launch; right-click → Open, or allow it in System Settings → Privacy & Security.
+## Simple first, precise when you want it
 
-To distribute it properly:
-1. Set a Developer ID team in `project.yml`.
-2. Archive the app.
-3. Run `xcrun notarytool submit dist/….dmg --wait`.
-4. Run `xcrun stapler staple` on the DMG.
+![The Sound panel beside the waveform](docs/images/sound.png)
 
-## Using it
+- Exact start, end and length, down to the millisecond, with steps of 0.1, 0.5 or 1 second.
+- Presets, a Louder on iPhone switch, fades with four curves, a five-band equalizer, loudness normalization and a peak limiter.
+- Peak, true peak, loudness, crest factor and spectrum, before and after.
+- All of it stays out of sight until you ask.
 
-1. Drop an audio file on the window.
-2. Drag the blue handles, drag the selected region, or drag on empty waveform to draw a new region. Click to move the playhead.
-3. To fine-tune, type into **Start / End / Duration** (`HH:MM:SS.mmm`) or use the steppers or ↑/↓ with a 1 ms, 10 ms, 100 ms or 1 s step.
-4. Set fades, the preset and gain in **Processing** (in the inspector). Advanced EQ, loudness normalization and the limiter are collapsed by default.
-5. Preview with **Original / Processed / Encoded AAC**. *Encoded AAC* plays the real encoder output.
-6. Press ⌘E, review the settings, and export. The result screen shows the measured codec, duration, bitrate and size, with Play, Reveal in Finder and Share (AirDrop) buttons.
+## Export that respects your sound
 
-### Keyboard shortcuts
+- iPhone ringtone files (`.m4r`) made by Apple's own AAC encoder at 256 kbps, or the bitrate you choose.
+- The default changes nothing but the length and a two second fade-out.
+- Every file is checked after it is written, and an existing file is never replaced.
+- Send to iPhone over AirDrop from the result.
+- **Clean up after each export**, if you like: Ring clears its cache and deletes the song it downloaded. Your ringtones and your own files stay.
 
-| Shortcut | Action |
-|---|---|
-| ⌘O / ⌘E | Open audio / Export ringtone |
-| Space | Play / Pause |
-| ← / → | Move playhead 100 ms (⇧: 1 s) |
-| ⌥← / ⌥→ | Nudge start by the current step |
-| ⌥⇧← / ⌥⇧→ | Nudge end by the current step |
-| I / O | Set selection start / end at playhead |
-| L | Toggle selection loop |
-| ⌘+ / ⌘− / ⌘0 | Zoom in / out / fit |
-| ⌘-scroll, ⌥-scroll, pinch | Zoom around the pointer |
-| Scroll / ⇧-scroll | Scroll horizontally |
+## Private by design
 
-Single-key shortcuts are ignored while a text field is being edited or a sheet is open.
+No account, no tracking, no ads. Ring goes online only when you import a link or choose Check for Updates.
 
-### Getting the ringtone onto an iPhone
+## For developers
 
-Connect the iPhone, open it in Finder, and drag the `.m4r` onto the device's *General* tab. You can also AirDrop it to the phone and choose to save it as a ringtone in GarageBand. The app does not install ringtones directly, because no supported mechanism exists.
-
-## Documentation
-
-- [Architecture](docs/ARCHITECTURE.md)
-- [Audio processing and encoding](docs/AUDIO.md), including verified encoder behaviour and measurement methods
-- [Engineering progress and evidence](docs/artifacts/ringtone-studio/index.html)
-
-## Known limitations
-
-- **iTunes Plus naming:** the output is *not* claimed to be bit-identical to Apple's iTunes Plus files. It uses the same encoder with the equivalent settings (`afconvert -f m4af -d aac -b 256000 -s 2 -q 127`). In standalone runs the bitstream is identical to `afconvert` apart from the final flush packets. Details are in [AUDIO.md](docs/AUDIO.md).
-- **Codec quality readback:** the AAC encoder accepts quality 127 (Max) but reports its top tier back as 96.
-- **Channel count:** sources with more than 2 channels are exported as stereo from the front-left and front-right channels, without a surround downmix. Mono export averages the channels.
-- **Peak limiter:** it is a sample-peak limiter. Remaining inter-sample overshoot is removed with a small static gain trim, which is reported in the UI.
-- **afconvert fallback:** it is only used if the native encoder can't be configured. Its output has no title tag, because AudioFile can't rewrite afconvert's MPEG-4 file in place.
-- **Finder integration:** the app declares no document types, so it is not listed in Finder's *Open With* menu and the Dock icon does not accept drops (`open -a "Ringtone Studio" file.mp3` works).
-- **Waveform display:** the min/max envelope is a combined (all-channel) view. Individual samples are drawn as a mono mix at extreme zoom.
-- **App Sandbox:** the app isn't sandboxed (personal-use build). It reads only files you open and writes only to the export folder you choose and its own temporary or cache folders.
-- **Manual-only checks:** drag-and-drop from Finder, AirDrop delivery and audible playback quality were not exercised by automated tests. See the progress page.
-- **MP3 coverage:** the MP3s available for testing are VBR files of about 87–117 kbps. CBR 128/192/320 kbps MP3s weren't available. macOS has no MP3 encoder to create them, and adding a dependency to do so was out of scope.
-- **Haptics:** custom ringtone haptics are not supported. iOS has no public API for installing them, and nothing is embedded in the `.m4r`.
+Swift 6, SwiftUI and AppKit, with no third-party libraries in the app. YouTube import uses two bundled programs, [yt-dlp](https://github.com/yt-dlp/yt-dlp) and [Deno](https://github.com/denoland/deno); see [their notices](THIRD_PARTY_NOTICES.md). How it is put together: [architecture](docs/ARCHITECTURE.md) and [audio](docs/AUDIO.md). Build and test commands are in [CLAUDE.md](CLAUDE.md).

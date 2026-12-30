@@ -49,21 +49,78 @@ struct PlaybackTests {
         #expect(finished && !player.isPlaying)
     }
 
-    @Test func encodedPreviewIsRealAACAndCleanedUp() async throws {
+    @Test func onlyTheClipPlaysAndSwitchingKeepsThePlace() async throws {
         let prefs = PreferencesStore(defaults: UserDefaults(suiteName: "RS-Prev-\(UUID().uuidString)") ?? .standard)
         let vm = EditorViewModel(preferences: prefs, waveforms: WaveformService(cacheDirectory: nil))
-        let url = try Fixtures.writePCM(Fixtures.signal(seconds: 10, sampleRate: 44_100, channels: 2), name: "preview-src.wav")
+        vm.volume = 0.05
+        let url = try Fixtures.writePCM(Fixtures.signal(seconds: 40, sampleRate: 44_100, channels: 2), name: "preview-src.wav")
         await vm.load(url)
-        let source = try #require(vm.source)
-        let preview = try await vm.encodedPreviewURL(source: source)
-        let info = try AudioEncodingService.inspectSync(preview)
-        #expect(info.isAACLC && info.frames == vm.selection.length)
-        // Same settings reuse the file; changing a fade invalidates and deletes it.
-        #expect(try await vm.encodedPreviewURL(source: source) == preview)
-        vm.fades.fadeOutDuration = 1
-        #expect(!FileManager.default.fileExists(atPath: preview.path))
+        vm.selectSpan(10 * 44_100, 14 * 44_100)
+        #expect(vm.previewMode == .processed, "you hear what the iPhone plays unless you ask otherwise")
+        // The playhead is outside the clip, so Play starts at the clip.
+        vm.seek(to: 0)
+        vm.togglePlayPause()
+        try await waitUntil { vm.isPlaying }
+        try await Task.sleep(for: .milliseconds(600))
+        let before = vm.livePlayhead
+        #expect(before > 10 * 44_100 && before < 12 * 44_100)
+        vm.previewMode = .original
+        #expect(vm.isPlaying)
+        #expect(vm.livePlayhead >= before - 8_820, "continues from the same place")
+        vm.stop()
+        // The original stops at the end of the clip as well.
+        vm.playSelection(from: 14 * 44_100 - 8_820)
+        try await waitUntil { !vm.isPlaying }
+        #expect(vm.playheadFrame == 10 * 44_100)
         vm.applicationWillTerminate()
     }
+
+    @Test func changingTheSoundWhilePlayingIsHeard() async throws {
+        let prefs = PreferencesStore(defaults: UserDefaults(suiteName: "RS-Live-\(UUID().uuidString)") ?? .standard)
+        let player = RecordingPlayer()
+        let vm = EditorViewModel(preferences: prefs, waveforms: WaveformService(cacheDirectory: nil), playback: player)
+        await vm.load(try Fixtures.writePCM(Fixtures.signal(seconds: 5, sampleRate: 44_100, channels: 1), name: "live.wav"))
+        vm.playSelection()
+        try await waitUntil { player.starts.count == 1 }
+        player.frame = 2 * 44_100
+        try await waitUntil { vm.playheadFrame == 2 * 44_100 }
+        vm.editProcessing { $0.gainDB = -6 }
+        try await waitUntil { player.starts.count == 2 }
+        #expect(player.starts == [0, 2 * 44_100], "restarts once, from the same place")
+        try await Task.sleep(for: .milliseconds(400))
+        #expect(player.starts.count == 2)
+        // Loop: the end of the clip starts it again.
+        vm.toggleLoop()
+        player.finish()
+        try await waitUntil { player.starts.count == 3 }
+        #expect(player.starts.last == 0)
+        vm.applicationWillTerminate()
+    }
+}
+
+@MainActor
+func waitUntil(_ condition: () -> Bool) async throws {
+    for _ in 0..<200 where !condition() { try await Task.sleep(for: .milliseconds(25)) }
+    #expect(condition())
+}
+
+/// Records what would play, so timing does not depend on the audio device.
+@MainActor
+final class RecordingPlayer: AudioPlaying {
+    var isPlaying = false
+    var volume: Float = 1
+    var onFinished: (() -> Void)?
+    var frame: Int64?
+    private(set) var starts: [Int64] = []
+    func playSource(url: URL, from start: Int64, to end: Int64) { begin(start) }
+    func playBuffer(_ audio: PCMAudio, timelineStart: Int64, timelineSampleRate: Double, loops: Bool) { begin(timelineStart) }
+    func playEncoded(url: URL, timelineStart: Int64, timelineFrames: Int64, loops: Bool) { begin(timelineStart) }
+    func pause() { isPlaying = false }
+    func resume() { isPlaying = true }
+    func stop() { isPlaying = false }
+    func currentTimelineFrame() -> Int64? { frame }
+    func finish() { isPlaying = false; onFinished?() }
+    private func begin(_ start: Int64) { starts.append(start); frame = start; isPlaying = true }
 }
 
 /// Single-key shortcuts are dispatched through the key monitor's handler.
@@ -95,11 +152,11 @@ struct KeyboardShortcutTests {
         #expect(H.handle(key("o", code: 31), editor: vm))
         #expect(vm.selection.end == 20 * 44_100, "O sets end at playhead")
 
-        vm.nudgeStep = .tenMilliseconds
+        vm.nudgeStep = .fiveHundredMilliseconds
         #expect(H.handle(key(right, code: 124, flags: .option), editor: vm))
-        #expect(vm.selection.start == 44_100 + 441, "⌥→ nudges start")
+        #expect(vm.selection.start == 44_100 + 22_050, "⌥→ nudges start")
         #expect(H.handle(key(left, code: 123, flags: [.option, .shift]), editor: vm))
-        #expect(vm.selection.end == 20 * 44_100 - 441, "⌥⇧← nudges end")
+        #expect(vm.selection.end == 20 * 44_100 - 22_050, "⌥⇧← nudges end")
 
         #expect(!vm.loopSelection)
         #expect(H.handle(key("l", code: 37), editor: vm))
@@ -110,7 +167,6 @@ struct KeyboardShortcutTests {
         #expect(!H.handle(key("x", code: 7), editor: vm))
 
         #expect(H.handle(key(" ", code: 49), editor: vm))
-        // With loop on, Space starts the (asynchronously decoded) looping selection preview.
         for _ in 0..<40 where vm.playbackState != .playing { try await Task.sleep(for: .milliseconds(50)) }
         #expect(vm.playbackState == .playing)
         #expect(H.handle(key(" ", code: 49), editor: vm))

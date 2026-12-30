@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 import Testing
 @testable import Ringtone_Studio
 
@@ -18,6 +18,28 @@ struct PreferencesTests {
         #expect(p.encodingProfile == .iTunesPlusCompatible && p.bitrate == 256_000)
         #expect(p.processingPreset == .originalFidelity && p.appearance == .system)
         #expect(p.exportDirectory.lastPathComponent == "Downloads")
+        #expect(p.waveformColor == .ice && p.appIcon == .midnight)
+        #expect(p.suggestClips && p.startOnBestPick && !p.showInspectorOnOpen && !p.cleanUpAfterExport)
+    }
+
+    @Test func newChoicesPersistAndReset() {
+        let defaults = freshDefaults()
+        let a = PreferencesStore(defaults: defaults)
+        a.waveformColor = .orchid
+        a.appIcon = .pearl
+        a.suggestClips = false
+        a.startOnBestPick = false
+        a.showInspectorOnOpen = true
+        a.cleanUpAfterExport = true
+        let b = PreferencesStore(defaults: defaults)
+        #expect(b.waveformColor == .orchid && b.appIcon == .pearl && !b.suggestClips && !b.startOnBestPick)
+        #expect(b.showInspectorOnOpen && b.cleanUpAfterExport)
+        b.resetToDefaults()
+        #expect(b.waveformColor == .ice && b.appIcon == .midnight && b.suggestClips && !b.cleanUpAfterExport)
+    }
+
+    @Test func bothIconsAreInTheApp() {
+        for icon in AppIconChoice.allCases { #expect(NSImage(named: icon.imageName) != nil) }
     }
 
     @Test func valuesPersistAcrossInstances() {
@@ -78,12 +100,12 @@ struct EditorViewModelTests {
         #expect(vm.applyTypedTime("00:00:30.000", field: .end))
         #expect(vm.selection == RingtoneSelection(start: 44_100, end: 30 * 44_100))
         #expect(!vm.applyTypedTime("garbage", field: .start))
-        vm.nudgeStep = .oneMillisecond
+        #expect(vm.nudgeStep == .hundredMilliseconds)
         vm.nudgeStart(by: 1)
-        #expect(TimeCode.format(frames: vm.selection.start, sampleRate: 44_100) == "00:00:01.001")
+        #expect(TimeCode.format(frames: vm.selection.start, sampleRate: 44_100) == "00:00:01.100")
         vm.nudgeStep = .oneSecond
         vm.nudgeEnd(by: 1)
-        #expect(vm.selection.end == 31 * 44_100, "29.999 s: still within 30 s")
+        #expect(vm.selection.end == 31 * 44_100, "29.9 s: still within 30 s")
         vm.nudgeEnd(by: 1)
         #expect(vm.selection.length == 30 * 44_100, "would exceed 30 s, clamped")
         #expect(vm.applyTypedTime("00:00:00.500", field: .end))

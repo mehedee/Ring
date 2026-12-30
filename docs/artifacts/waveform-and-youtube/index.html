@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Ring waveform and YouTube update</title>
+<style>body{max-width:720px;margin:3rem auto;padding:0 20px;font:16px/1.6 system-ui}</style>
+<h1>Ring waveform and YouTube update</h1>
+<p><strong id="status">Universal build verified</strong> · <time id="stamp"></time></p>
+<p>Waveform clip previews, on-device export names, direct AirDrop, cache cleanup, and single-video YouTube imports.</p>
+<h2>Verification</h2><p id="evidence">All 92 native tests passed. The universal build and bundled helpers passed signature verification. A live YouTube import from the macOS window produced a 19-second AAC M4A. The paste field stripped radio, playlist, index, and time parameters before Import. Clicking the suggestion selected the range and started playback. The export sheet used Apple’s on-device model to remove the video ID from the name and sync the filename.</p>
+<p>Synthetic tests verified five suggestions, rapid switching between clip previews, MP4 to M4A extraction, cache deletion and regeneration, and unique export filenames. An actual AirDrop receipt on iPhone was not tested.</p>
+<ul><li><a href="../../../build/RingWaveformRelease/Build/Products/Release/Ringtone%20Studio.app">Universal Ring build</a></li>
+<li><a href="../../../build/waveform-youtube-test.log">Native test log</a></li><li><a href="../../../build/waveform-youtube-release.log">Release build log</a></li></ul>
+<script>document.querySelector('#stamp').textContent=new Date(document.lastModified).toLocaleString();</script></html>
